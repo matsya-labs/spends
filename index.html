@@ -3,39 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Monthly spend tracker for EUR and INR. Offline, private, syncs through your own cloud folder.">
+<link rel="stylesheet" href="matsya.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Spends</title>
 <style>
 :root{
-  color-scheme:light;
-  --page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--line:#e7e7e7;--axis:#c2c2c2;
-  --ring:rgba(11,11,11,.10);--track:#efefef;--accent:#257de0;--accent-ink:#ffffff;--wash:rgba(37,125,224,.10);
-  --danger:#c8302f;--warnbg:#fff4dc;--warnink:#6b4a00;--seq:37,125,224;
-  --c0:#8a8a8a;--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;--c9:#9b6a3c;--c10:#0c9fbf;--c11:#7d8f12;
-  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);--segsel:#ffffff;
+  /* Colours come from matsya.css (Matsya Labs theme, brand repo); no literal colours here.
+     matsya.css also switches light/dark by OS setting or data-theme. */
+  --page:var(--ml-gray-50);--surface:var(--ml-surface);--ink:var(--ml-text);--ink2:var(--ml-text-muted);--line:var(--ml-gray-200);--axis:var(--ml-gray-300);
+  --ring:var(--ml-gray-200);--track:var(--ml-gray-100);--accent:var(--ml-accent);--accent-ink:var(--ml-gray-0);--wash:var(--ml-highlight-bg);
+  --danger:var(--ml-danger);--warnbg:var(--ml-warn-soft);--warnink:var(--ml-warn);
+  --c0:var(--ml-gray-400);--c1:var(--ml-cat-1);--c2:var(--ml-cat-2);--c3:var(--ml-cat-3);--c4:var(--ml-cat-4);--c5:var(--ml-cat-5);--c6:var(--ml-cat-6);
+  --c7:var(--ml-cat-7);--c8:var(--ml-cat-8);--c9:var(--ml-cat-9);--c10:var(--ml-cat-10);--c11:var(--ml-cat-11);
+  --shadow:0 1px 2px var(--ml-shadow);--segsel:var(--ml-surface);
 }
 @media (prefers-color-scheme: dark){
   :root:where(:not([data-theme="light"])){
-    color-scheme:dark;
-    --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;
-    --ring:rgba(255,255,255,.10);--track:#262626;--accent:#338ced;--accent-ink:#ffffff;--wash:rgba(51,140,237,.16);
-    --danger:#eb6263;--warnbg:#3a2e10;--warnink:#f5d48a;--seq:51,140,237;
-    --c0:#7a7a7a;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;--c9:#c28d5a;--c10:#2bb6d4;--c11:#a3b52e;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);--segsel:#3a3a3a;
+    --page:var(--ml-bg);--line:var(--ml-gray-700);--axis:var(--ml-gray-600);--ring:var(--ml-gray-700);--track:var(--ml-gray-800);
+    --accent-ink:var(--ml-violet-950);--segsel:var(--ml-gray-700);--c0:var(--ml-gray-500);
   }
 }
 :root[data-theme="dark"]{
-  color-scheme:dark;
-  --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--line:#303030;--axis:#474747;
-  --ring:rgba(255,255,255,.10);--track:#262626;--accent:#338ced;--accent-ink:#ffffff;--wash:rgba(51,140,237,.16);
-  --danger:#eb6263;--warnbg:#3a2e10;--warnink:#f5d48a;--seq:51,140,237;
-  --c0:#7a7a7a;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;--c9:#c28d5a;--c10:#2bb6d4;--c11:#a3b52e;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);--segsel:#3a3a3a;
+  --page:var(--ml-bg);--line:var(--ml-gray-700);--axis:var(--ml-gray-600);--ring:var(--ml-gray-700);--track:var(--ml-gray-800);
+  --accent-ink:var(--ml-violet-950);--segsel:var(--ml-gray-700);--c0:var(--ml-gray-500);
 }
 *{box-sizing:border-box}
 :root{--maxw:720px}
@@ -115,7 +110,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--page);padding:calc(8
 .btn.block{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.fab{position:fixed;right:max(18px,calc(50vw - var(--maxw) / 2 - 80px));bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 20px rgba(0,0,0,.22);display:grid;place-items:center;z-index:6}
+.fab{position:fixed;right:max(18px,calc(50vw - var(--maxw) / 2 - 80px));bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 20px var(--ml-shadow);display:grid;place-items:center;z-index:6}
 .fab svg{width:28px;height:28px}
 /* chart */
 .chart{position:relative}
@@ -140,8 +135,8 @@ table.grid tfoot td{font-weight:700;border-bottom:0}
 table.grid td.tot{font-weight:650}
 .caption{color:var(--ink2);font-size:12px;margin-top:8px}
 /* dialogs */
-dialog{border:0;padding:0;background:var(--surface);color:var(--ink);border-radius:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);border-radius:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 10px 40px var(--ml-shadow)}
+dialog::backdrop{background:var(--ml-backdrop)}
 @media (max-width:600px){
   dialog.sheet{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:94dvh}
 }
@@ -300,7 +295,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
 <script>
 'use strict';
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -573,7 +568,7 @@ function renderYear() {
   const order = (byAcc ? accts(cur) : cats(cur)).map(c => c.id);
   const catIds = Object.keys(grid).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const cellMax = Math.max(1, ...catIds.flatMap(id => grid[id]));
-  const cell = (v, id, m) => v ? `<td class="c" data-act="cell" data-m="${m}" data-${byAcc ? 'acc' : 'cat'}="${esc(id)}" style="background:rgba(var(--seq),${(0.06 + 0.34 * v / cellMax).toFixed(3)})">${money(cur, v, {compact: true, plain: true})}</td>` : `<td class="sub">–</td>`;
+  const cell = (v, id, m) => v ? `<td class="c" data-act="cell" data-m="${m}" data-${byAcc ? 'acc' : 'cat'}="${esc(id)}" style="background:color-mix(in srgb,var(--accent) ${(6 + 34 * v / cellMax).toFixed(1)}%,transparent)">${money(cur, v, {compact: true, plain: true})}</td>` : `<td class="sub">–</td>`;
   const rows = catIds.map(id => { const c = byAcc ? {name: acctName(cur, id)} : catInfo(cur, id); const rt = grid[id].reduce((a, b) => a + b, 0);
     return `<tr><td><span class="nm" style="display:inline-flex;align-items:center;gap:7px">${byAcc ? '' : `<i class="sw" style="background:${catColor(c)}"></i>`}${esc(c.name)}</span></td>${grid[id].map((v, m) => cell(v, id, m)).join('')}<td class="tot">${money(cur, rt, {compact: true, plain: true})}</td></tr>`; }).join('');
 
@@ -1073,7 +1068,8 @@ function applyTheme() {
   const t = S.ui.theme;
   if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
   const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#0b0b0b' : '#f9f9f9'));
+  const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+  if (page) $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', page));
 }
 let persistAsked = false;
 function askPersist() { if (persistAsked || !navigator.storage || !navigator.storage.persist) return; persistAsked = true; navigator.storage.persist().catch(() => {}); }
