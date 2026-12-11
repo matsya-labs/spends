@@ -290,12 +290,31 @@ dialog::backdrop{background:var(--ml-backdrop)}
   </div>
 </dialog>
 
+<dialog id="passDlg" class="sheet" aria-labelledby="passTitle">
+  <form class="dlg" id="passForm" method="dialog" novalidate>
+    <div class="dlghead"><h2 id="passTitle">Sync passphrase</h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlgbody">
+      <input type="text" id="pUser" autocomplete="username" value="Spends sync" hidden>
+      <p id="pIntro" style="margin:4px 0 0"></p>
+      <div class="field"><label for="pPass">Passphrase</label><input class="inp" id="pPass" type="password" autocomplete="new-password"></div>
+      <div class="field" id="pRepeat"><label for="pPass2">Repeat passphrase</label><input class="inp" id="pPass2" type="password" autocomplete="new-password"></div>
+      <div class="err" id="pErr" role="alert"></div>
+      <p class="hint" id="pHint"></p>
+    </div>
+    <div class="dlgfoot">
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="pOk">Set passphrase</button>
+    </div>
+  </form>
+</dialog>
+
 <input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" multiple hidden>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 
 <script>
 'use strict';
-const APP_VERSION = '1.3.2';
+const APP_VERSION = '1.4';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -331,6 +350,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const todayStr = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+// Sync and import messages are HTML (escaped names, <b>); a toast shows their plain text.
+const plain = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
 const slug = s => (String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'device');
 function shiftMonth(m, d) { let [y, mo] = m.split('-').map(Number); mo += d; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return `${y}-${pad(mo)}`; }
 function monthName(m, withYear = true) { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('en-GB', withYear ? {month: 'long', year: 'numeric'} : {month: 'long'}); }
@@ -407,7 +428,9 @@ function freshState() {
 let S = freshState();
 let saveTimer;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set('state', S), 120); }
-function markDirty(key) { if (!S.dirty[key]) S.dirty[key] = Date.now(); }
+// editSeq counts changes, so a sync write only clears S.dirty when nothing changed while it ran.
+let editSeq = 0;
+function markDirty(key) { editSeq++; if (!S.dirty[key]) S.dirty[key] = Date.now(); }
 let learnCache = null;
 function changed() { learnCache = null; save(); render(); autoSave(); }
 
@@ -464,6 +487,9 @@ function render() {
 }
 function syncWarning() {
   if (needReconnect) return `<div class="warn" role="note"><span>Folder sync is paused. Android and Chrome ask again after a restart.</span><button type="button" data-act="reconnect">Reconnect</button></div>`;
+  if (folderOK && writeErr) return `<div class="warn" role="note"><span>Sync paused: ${esc(writeErr)}</span></div>`;
+  if (folderOK && !crypt) return `<div class="warn" role="note"><span>${folderInfo.joinFrom ? 'The sync files are encrypted. Enter the passphrase to keep syncing.' : 'Set a sync passphrase to keep syncing.'}</span><button type="button" data-act="pass">${folderInfo.joinFrom ? 'Enter passphrase' : 'Set passphrase'}</button></div>`;
+  if (folderOK && folderInfo.adopt) return `<div class="warn" role="note"><span>${esc(folderInfo.adopt.name)} uses a newer sync passphrase.</span><button type="button" data-act="pass">Enter passphrase</button></div>`;
   if (folderOK) return '';
   const times = Object.values(S.dirty);
   if (!times.length) return '';
@@ -649,7 +675,7 @@ view.addEventListener('click', e => {
   else if (a === 'grid') { S.ui.grid = b.dataset.g; }
   else if (a === 'edit') { openEntry(S.entries[b.dataset.id]); return; }
   else if (a === 'sync') { openSync(); return; }
-  else if (a === 'reconnect') { folderSync(false).then(m => toast(m.replace(/<[^>]+>/g, ''))).catch(e => { if (e.name !== 'AbortError') toast(e.message || String(e)); }); return; }
+  else if (a === 'reconnect' || a === 'pass') { folderSync(false).then(m => toast(plain(m))).catch(e => { if (e.name !== 'AbortError') toast(e.message || String(e)); }); return; }
   else if (a === 'dueadd' || a === 'dueskip' || a === 'dueedit' || a === 'dueall') { dueAction(a, b.dataset.id); return; }
   else if (a === 'cell') { S.ui.month = `${S.ui.year}-${pad(+b.dataset.m + 1)}`; S.ui.cat = b.dataset.cat || null; S.ui.acc = b.dataset.acc || null; S.ui.view = 'month'; save(); render(); scrollTo(0, 0); return; }
   save(); render();
@@ -723,13 +749,19 @@ function copyFixed() {
 }
 
 /* ---------- dialogs + back button ---------- */
-function openDlg(d) { if (d.open) return; d.showModal(); history.pushState({dlg: d.id}, ''); }
+// Dialogs can stack (the passphrase sheet opens over Sync or Settings): Back closes only the top one.
+const dlgStack = [];
+let dlgBack = false;
+function openDlg(d) { if (d.open) return; d.showModal(); dlgStack.push(d); history.pushState({dlg: d.id}, ''); }
 function closeDlg(d) { if (d.open) d.close(); }
 $$('dialog').forEach(d => {
-  d.addEventListener('close', () => { if (history.state && history.state.dlg === d.id) history.back(); });
+  d.addEventListener('close', () => {
+    const i = dlgStack.lastIndexOf(d); if (i >= 0) dlgStack.splice(i, 1);
+    if (history.state && history.state.dlg === d.id) { dlgBack = true; history.back(); }
+  });
   d.addEventListener('click', e => { if (e.target === d) closeDlg(d); if (e.target.closest('[data-close]')) closeDlg(d); });
 });
-addEventListener('popstate', () => { $$('dialog[open]').forEach(d => d.close()); });
+addEventListener('popstate', () => { if (dlgBack) { dlgBack = false; return; } const d = dlgStack[dlgStack.length - 1]; if (d) d.close(); });
 
 /* ---------- entry dialog ---------- */
 const F = {dlg: $('#entryDlg'), amount: $('#fAmount'), title: $('#fTitle'), place: $('#fPlace'), date: $('#fDate'), note: $('#fNote'), err: $('#fErr'), cats: $('#fCats')};
@@ -856,6 +888,98 @@ function toast(msg, actLabel, act) {
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), actLabel ? 6000 : 3000);
 }
 
+/* ---------- encryption ---------- */
+// The sync file is encrypted with a key from the sync passphrase (PBKDF2 → AES-256-GCM); data on
+// the device stays plain. The key is non-extractable and kept in IDB, outside S, so it never
+// reaches exportData() or a backup.
+const ENC = 1, ITER = 600000, ITER_MAX = 5000000, DAY = 864e5;
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+let crypt = null;   // {key: CryptoKey, salt, iter, since}
+class SyncError extends Error { constructor(code, msg) { super(msg); this.name = 'SyncError'; this.code = code; } }
+const isEnvelope = d => !!d && d.app === 'spends' && 'enc' in d;
+// One setup = one salt. A second one (two devices set up before the cloud synced, or Change passphrase)
+// resolves the same way everywhere: the newer `since` wins, on a tie the lower salt.
+const sameSetup = env => !!crypt && env.salt === crypt.salt && env.iter === crypt.iter;
+const newerSetup = (env, than = crypt) => (env.since || 0) > (than.since || 0) || ((env.since || 0) === (than.since || 0) && env.salt < than.salt);
+function checkEnvelope(env) {
+  if (env.enc !== ENC) throw new SyncError('newer', 'needs a newer version of Spends');
+  // Fewer iterations than ours would weaken the key (a planted file can't lower them); far more, or a
+  // since in the future, would freeze the sheet or keep the newer-setup banner up.
+  if (typeof env.salt !== 'string' || typeof env.iv !== 'string' || typeof env.data !== 'string' || !Number.isInteger(env.iter) || env.iter < ITER || env.iter > ITER_MAX
+    || !Number.isFinite(env.since) || env.since > Date.now() + DAY) throw new SyncError('bad', 'damaged, not merged');
+}
+// The header fields are bound to the ciphertext as additional data, so changing `since` (or any of
+// them) breaks the GCM check.
+const aad = env => te.encode(`spends|${env.enc}|${env.salt}|${env.iter}|${env.since}`);
+async function deriveKey(pass, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pass.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: iter}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function seal(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const env = {app: 'spends', enc: ENC, salt: crypt.salt, iter: crypt.iter, since: crypt.since};
+  const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: aad(env)}, crypt.key, te.encode(JSON.stringify(obj)));
+  return {...env, iv: b64(iv), data: b64(new Uint8Array(data))};
+}
+async function unseal(env, key) {
+  checkEnvelope(env);
+  try { return JSON.parse(td.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(env.iv), additionalData: aad(env)}, key, unb64(env.data)))); }
+  catch (e) { throw new SyncError('wrong', "can't be read with this passphrase"); }
+}
+async function setCrypt(c) { crypt = c; if (c) await store.set('crypt', c); else await store.del('crypt'); }
+
+/* ---------- passphrase sheet ---------- */
+// askPass(mode, src): mode 'create', 'change' or 'join'; src = {env, name} of the file to join.
+// Resolves true once a key is set, false on cancel. A second tap while deriving is ignored.
+const P = {dlg: $('#passDlg'), pass: $('#pPass'), pass2: $('#pPass2'), err: $('#pErr'), ok: $('#pOk')};
+let passMode = 'create', passSrc = null, passBusy = false, passOK = false, passDone = null;
+function askPass(mode, src = null, note = '') {
+  if (P.dlg.open) return Promise.resolve(false);
+  passMode = mode; passSrc = src; passOK = false; passBusy = false;
+  const join = mode === 'join';
+  $('#passTitle').textContent = join ? 'Enter your sync passphrase' : mode === 'change' ? 'Change sync passphrase' : 'Set a sync passphrase';
+  $('#pIntro').innerHTML = join
+    ? `The sync files are encrypted. Enter the passphrase your devices use to read <code>${esc(src.name)}</code>.`
+    : mode === 'change' ? 'Sets a new passphrase for the sync file. Your other devices ask for it once.'
+    : 'Your sync file in the cloud is encrypted with this passphrase. Every device needs the same one.';
+  $('#pHint').innerHTML = (join ? '' : "Save it in your password manager. Without it the files in the cloud can't be read; entries on this device stay readable. ") + note;
+  $('#pRepeat').hidden = join;
+  P.pass.autocomplete = join ? 'current-password' : 'new-password';
+  P.pass.value = P.pass2.value = ''; P.err.textContent = '';
+  P.ok.disabled = false; P.ok.textContent = join ? 'Unlock' : 'Set passphrase';
+  openDlg(P.dlg); P.pass.focus();
+  return new Promise(res => { passDone = res; });
+}
+P.dlg.addEventListener('close', () => { const f = passDone; passDone = null; if (f) f(passOK); });
+$('#passForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (passBusy || !P.dlg.open) return;
+  const pass = P.pass.value, join = passMode === 'join';
+  if (!join) {
+    if (pass.length < 10) { P.err.textContent = 'Use at least 10 characters.'; P.pass.focus(); return; }
+    if (pass !== P.pass2.value) { P.err.textContent = "The two passphrases don't match."; P.pass2.focus(); return; }
+  } else if (!pass) { P.err.textContent = 'Enter the passphrase.'; P.pass.focus(); return; }
+  passBusy = true; P.ok.disabled = true; P.ok.textContent = join ? 'Checking…' : 'Setting…'; P.err.textContent = '';
+  try {
+    let c;
+    if (join) {
+      const {env} = passSrc;
+      c = {key: await deriveKey(pass, env.salt, env.iter), salt: env.salt, iter: env.iter, since: env.since};
+      await unseal(env, c.key);
+    } else {
+      const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      c = {key: await deriveKey(pass, salt, ITER), salt, iter: ITER, since: Date.now()};
+    }
+    await setCrypt(c);
+    passOK = true; closeDlg(P.dlg);
+  } catch (err) {
+    P.err.textContent = err.code === 'wrong' ? 'Wrong passphrase. Nothing was merged.' : (err.message || String(err));
+    P.pass.value = ''; P.pass.focus();
+  } finally { passBusy = false; P.ok.disabled = false; P.ok.textContent = join ? 'Unlock' : 'Set passphrase'; }
+});
+
 /* ---------- sync & merge ---------- */
 const FILE_RE = /^spends-.+\.(json|txt)$/i;
 const fileName = (ext = 'json') => `spends-${slug(S.device)}.${ext}`;
@@ -881,47 +1005,100 @@ function mergeData(d) {
 }
 const canFolder = 'showDirectoryPicker' in window;
 let dirHandle = null, folderOK = false, needReconnect = false, autoT;
+let writeErr = '';   // why the last folder write was refused (e.g. own file from a newer version)
+// What the last folder read found: plain files, files it couldn't read, the file to join from
+// (no key yet) and a newer setup to adopt.
+let folderInfo = {plain: [], locked: [], joinFrom: null, adopt: null};
 async function readFolder(h) {
   let files = 0, added = 0, updated = 0;
+  const info = {plain: [], locked: [], joinFrom: null, adopt: null};
+  const own = [fileName('json'), fileName('txt')];
   for await (const [name, fh] of h.entries()) {
     if (fh.kind !== 'file' || !FILE_RE.test(name)) continue;
-    try { const r = mergeData(JSON.parse(await (await fh.getFile()).text())); files++; added += r.added; updated += r.updated; }
-    catch (err) { console.warn('Skipped', name, err); }
+    try {
+      let d = JSON.parse(await (await fh.getFile()).text());
+      const env = isEnvelope(d);
+      if (env) {
+        checkEnvelope(d);
+        if (!sameSetup(d)) {
+          const src = {env: d, name};
+          if (!crypt) { if (!info.joinFrom || newerSetup(d, info.joinFrom.env)) info.joinFrom = src; info.locked.push({name, why: 'needs the sync passphrase'}); }
+          else if (newerSetup(d)) { if (!info.adopt || newerSetup(d, info.adopt.env)) info.adopt = src; info.locked.push({name, why: 'uses a newer passphrase'}); }
+          else info.locked.push({name, why: 'uses an older passphrase; it switches when that device opens Spends'});
+          continue;
+        }
+        d = await unseal(d, crypt.key);
+      }
+      const r = mergeData(d); files++; added += r.added; updated += r.updated;
+      if (!env && !own.includes(name)) info.plain.push(name);
+    } catch (err) {
+      if (err.name === 'SyncError') info.locked.push({name, why: err.message});
+      console.warn('Skipped', name, err);
+    }
   }
-  S.lastPull = Date.now();
-  return {files, added, updated};
+  folderInfo = info; S.lastPull = Date.now();
+  return {files, added, updated, ...info};
 }
 async function writeOwn(h) {
+  if (!crypt) throw new SyncError('nokey', 'Set a sync passphrase first.');
   const own = await h.getFileHandle(fileName(), {create: true});
-  const w = await own.createWritable(); await w.write(JSON.stringify(exportData())); await w.close();
-  S.dirty = {}; S.lastPush = Date.now();
+  // Never overwrite a file this build can't read (written by a newer version).
+  let old = null; try { old = JSON.parse(await (await own.getFile()).text()); } catch (e) {}
+  if (isEnvelope(old) && old.enc !== ENC) throw new SyncError('newer', `${fileName()} was written by a newer version of Spends. Update this app first.`);
+  const seq = editSeq, json = JSON.stringify(await seal(exportData()));
+  const w = await own.createWritable(); await w.write(json); await w.close();
+  try { await h.removeEntry(fileName('txt')); } catch (e) {}   // plain twin left by an earlier Push
+  writeErr = '';
+  if (seq === editSeq) S.dirty = {};
+  S.lastPush = Date.now();
 }
 async function folderSync(pick) {
   let h = dirHandle || await store.get('dir');
   if (!h || pick) { h = await window.showDirectoryPicker({id: 'spends', mode: 'readwrite'}); await store.set('dir', h); }
   if ((await h.queryPermission({mode: 'readwrite'})) !== 'granted' && (await h.requestPermission({mode: 'readwrite'})) !== 'granted') throw new Error('Folder access was not allowed.');
   dirHandle = h; folderOK = true; needReconnect = false;
-  const r = await readFolder(h);
+  let r = await readFolder(h);
+  const ask = !crypt ? (r.joinFrom ? ['join', r.joinFrom] : ['create', null]) : r.adopt ? ['join', r.adopt] : null;
+  if (ask) {
+    render();
+    if (await askPass(...ask)) { const r2 = await readFolder(h); r = {...r2, added: r.added + r2.added, updated: r.updated + r2.updated}; }
+  }
+  const read = `Read ${r.files} file${r.files === 1 ? '' : 's'} from “${esc(h.name)}”: ${r.added} new, ${r.updated} updated.`;
+  if (!crypt) { learnCache = null; save(); render(); return `${read} <b>Nothing was saved:</b> sync needs the passphrase.`; }
   await writeOwn(h);
   learnCache = null; save(); render();
-  return `Read ${r.files} file${r.files === 1 ? '' : 's'} from “${esc(h.name)}”: ${r.added} new, ${r.updated} updated. Saved ${esc(fileName())}. Auto-save is on.`;
+  const np = folderInfo.plain.length;
+  return `${read} Saved ${esc(fileName())}, encrypted. Auto-save is on.${np ? ` ${np} plain file${np > 1 ? 's are' : ' is'} still in the folder.` : ''}`;
+}
+// Deletes the plain sync files of other devices from the folder, after merging them once more.
+async function removePlain() {
+  const h = dirHandle;
+  const r = await readFolder(h);
+  if (!r.plain.length) { openSync(); return null; }
+  if (!confirm(`Delete ${r.plain.length} plain file${r.plain.length > 1 ? 's' : ''} from “${h.name}”? Their entries are merged here. Your cloud app then deletes ${r.plain.length > 1 ? 'them' : 'it'} on your other devices too.`)) return null;
+  await writeOwn(h);
+  for (const name of r.plain) await h.removeEntry(name);
+  folderInfo.plain = [];
+  learnCache = null; save(); render();
+  return `Deleted ${r.plain.length} plain file${r.plain.length > 1 ? 's' : ''}. Also empty the trash of your cloud and delete older versions of these files there.`;
 }
 // Auto-save: after every change, write this device's file to the connected folder.
 function autoSave() {
-  if (!folderOK || !dirHandle) return;
+  if (!folderOK || !dirHandle || !crypt) return;
   clearTimeout(autoT);
   autoT = setTimeout(async () => {
     try { await writeOwn(dirHandle); save(); render(); }
-    catch (e) { console.warn('Auto-save failed', e); folderOK = false; needReconnect = true; render(); }
+    catch (e) { console.warn('Auto-save failed', e); if (e.name === 'SyncError') writeErr = e.message; else { folderOK = false; needReconnect = true; } render(); }
   }, 700);
 }
 // Auto-read: pick up changes from other devices when the app opens or comes back to the foreground.
 async function autoPull() {
   if (!folderOK || !dirHandle) return;
   try {
+    const was = syncWarning();
     const r = await readFolder(dirHandle);
     if (r.added || r.updated) { learnCache = null; save(); render(); autoSave(); toast(`From your other devices: ${r.added} new, ${r.updated} updated`); }
-    else save();
+    else { save(); if (syncWarning() !== was) render(); }
   } catch (e) { console.warn('Auto-read failed', e); folderOK = false; needReconnect = true; render(); }
 }
 async function initFolder() {
@@ -930,34 +1107,56 @@ async function initFolder() {
   if (!dirHandle) return;
   let st = 'prompt';
   try { st = await dirHandle.queryPermission({mode: 'readwrite'}); } catch (e) {}
-  if (st === 'granted') { folderOK = true; await autoPull(); if (Object.keys(S.dirty).length) autoSave(); }
+  if (st === 'granted') { folderOK = true; await autoPull(); render(); if (Object.keys(S.dirty).length) autoSave(); }
   else { needReconnect = true; render(); }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoPull(); });
 async function pushFile() {
-  const json = JSON.stringify(exportData());
+  if (!crypt && !(await askPass('create', null, 'If another device already uses a passphrase, <b>Pull</b> its file first instead.'))) return null;
+  const seq = editSeq, json = JSON.stringify(await seal(exportData()));
   let file = new File([json], fileName('json'), {type: 'application/json'});
   if (navigator.canShare && !navigator.canShare({files: [file]})) file = new File([json], fileName('txt'), {type: 'text/plain'});
   if (navigator.canShare && navigator.canShare({files: [file]})) {
     try { await navigator.share({files: [file], title: file.name}); }
     catch (e) { if (e.name === 'AbortError') return null; throw e; }
   } else download(file);
-  S.dirty = {}; S.lastPush = Date.now(); changed();
-  return `Sent ${esc(file.name)}. In Mega, save it into your SpendTracker folder.`;
+  if (seq === editSeq) S.dirty = {};
+  S.lastPush = Date.now(); changed();
+  return `Sent ${esc(file.name)}, encrypted. In your cloud app, save it into your sync folder.`;
 }
 function download(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+// Pull and Import file: plain files and encrypted sync files. An encrypted file with no key, or
+// from a newer setup, asks for the passphrase once.
 async function pullFiles(files) {
-  let n = 0, added = 0, updated = 0, bad = 0;
-  for (const f of files) { try { const r = mergeData(JSON.parse(await f.text())); n++; added += r.added; updated += r.updated; } catch (e) { bad++; } }
+  let n = 0, added = 0, updated = 0, bad = 0, newer = 0;
+  const locked = [];
+  for (const f of files) {
+    let d;
+    try { d = JSON.parse(await f.text()); } catch (e) { bad++; continue; }
+    try {
+      if (isEnvelope(d)) {
+        checkEnvelope(d);
+        if (!sameSetup(d)) {
+          if ((crypt && !newerSetup(d)) || !(await askPass('join', {env: d, name: f.name}))) { locked.push(f.name); continue; }
+        }
+        d = await unseal(d, crypt.key);
+      }
+      const r = mergeData(d); n++; added += r.added; updated += r.updated;
+    } catch (e) { if (e.code === 'newer') newer++; else if (e.code === 'wrong') locked.push(f.name); else bad++; }
+  }
   S.lastPull = Date.now(); changed();
-  return `Read ${n} file${n === 1 ? '' : 's'}: ${added} new, ${updated} updated.${bad ? ` ${bad} file${bad > 1 ? 's were' : ' was'} not a Spends file.` : ''}`;
+  const s = (k, one, more) => k === 1 ? one : more;
+  return `Read ${n} file${s(n, '', 's')}: ${added} new, ${updated} updated.`
+    + (locked.length ? ` <b>Not merged</b> (no matching passphrase): ${locked.map(esc).join(', ')}.` : '')
+    + (newer ? ` ${newer} file${s(newer, ' needs', 's need')} a newer version of Spends.` : '')
+    + (bad ? ` ${bad} file${s(bad, ' was', 's were')} not a Spends file.` : '');
 }
 let pullTarget = null;
 $('#fileIn').addEventListener('change', async e => {
   const files = [...e.target.files]; e.target.value = '';
   if (!files.length) return;
   const msg = await pullFiles(files);
-  if (pullTarget) { pullTarget.innerHTML = msg; pullTarget.hidden = false; } else toast(msg.replace(/<[^>]+>/g, ''));
+  if (pullTarget) { pullTarget.innerHTML = msg; pullTarget.hidden = false; } else toast(plain(msg));
 });
 const ago = t => { if (!t) return 'never'; const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} h ago`; return `${Math.round(h / 24)} days ago`; };
 async function openSync(msg) {
@@ -965,24 +1164,34 @@ async function openSync(msg) {
   const h = canFolder ? await store.get('dir') : null;
   const status = `<div class="kv"><span>This device</span><span>${esc(S.device)} → ${esc(fileName())}</span></div>
     <div class="kv"><span>Not synced yet</span><span>${n} change${n === 1 ? '' : 's'}</span></div>
-    <div class="kv"><span>Last sync</span><span>${ago(S.lastPush)}</span></div>`;
+    <div class="kv"><span>Last sync</span><span>${ago(S.lastPush)}</span></div>
+    <div class="kv"><span>Encryption</span><span>${crypt ? 'on (passphrase set on this device)' : 'off: set a passphrase'}</span></div>`;
+  const fi = folderInfo;
+  const files = canFolder && h && folderOK ? `
+    ${fi.plain.length ? `<div class="section">Plain files in this folder</div>
+      ${fi.plain.map(n => `<div class="kv"><span>${esc(n)}</span></div>`).join('')}
+      <p class="hint">Written by a device not on 1.4 yet, or no longer used. Anyone with access to your cloud can read them.</p>
+      ${crypt ? '<button class="btn block" id="sRmPlain">Remove plain copies</button>' : ''}` : ''}
+    ${fi.locked.length ? `<div class="section">Can't read</div>
+      ${fi.locked.map(x => `<div class="kv" style="flex-direction:column;gap:0"><span>${esc(x.name)}</span><span class="hint" style="margin-top:2px">${esc(x.why)}</span></div>`).join('')}` : ''}` : '';
   if (canFolder) {
     body.innerHTML = `${status}
       <div class="kv"><span>Sync folder</span><span>${h ? '📁 ' + esc(h.name) + (folderOK ? ' · auto-save on' : ' · paused') : 'not connected'}</span></div>
       <div class="result" id="syncRes" hidden></div>
       <div class="tools" style="flex-direction:column">
-        <button class="btn primary block" id="sFolder">${h ? 'Sync now' : 'Connect Mega folder and sync'}</button>
+        <button class="btn primary block" id="sFolder">${h ? 'Sync now' : 'Connect cloud folder and sync'}</button>
         ${h ? '<button class="btn block" id="sRepick">Choose a different folder</button>' : ''}
       </div>
-      <p class="hint">Pick the local folder that the Mega app keeps in sync. After that, every change is saved to <code>${esc(fileName())}</code> automatically, and files from your other devices are read whenever the app opens. <b>Sync now</b> does both straight away.</p>`;
+      <p class="hint">Pick the local folder that your cloud app keeps in sync with your other devices. After that, every change is saved to <code>${esc(fileName())}</code> automatically, encrypted with your sync passphrase, and files from your other devices are read whenever the app opens. <b>Sync now</b> does both straight away.</p>
+      ${files}`;
   } else {
     body.innerHTML = `${status}
       <div class="result" id="syncRes" hidden></div>
       <div class="tools" style="flex-direction:column">
-        <button class="btn primary block" id="sPush">Push to Mega</button>
-        <button class="btn block" id="sPull">Pull from Mega</button>
+        <button class="btn primary block" id="sPush">Push to cloud</button>
+        <button class="btn block" id="sPull">Pull from cloud</button>
       </div>
-      <p class="hint"><b>Push</b> shares this device's file. Choose Mega and save it into your SpendTracker folder, replacing the old copy.<br><b>Pull</b> opens your other device's file (e.g. spends-ubuntu.json) and merges it here. Nothing is ever lost: entries are matched by ID.</p>`;
+      <p class="hint"><b>Push</b> shares this device's file, encrypted with your sync passphrase. Choose your cloud app and save it into your sync folder, replacing the old copy.<br><b>Pull</b> opens your other device's file (e.g. spends-ubuntu.json) and merges it here. Nothing is ever lost: entries are matched by ID.</p>`;
   }
   const res = $('#syncRes', body);
   if (msg) { res.innerHTML = msg; res.hidden = false; }
@@ -990,6 +1199,7 @@ async function openSync(msg) {
   if (canFolder) {
     $('#sFolder', body).onclick = () => run(async () => { openSync(await folderSync(false)); });
     const rp = $('#sRepick', body); if (rp) rp.onclick = () => run(async () => { openSync(await folderSync(true)); });
+    const rm = $('#sRmPlain', body); if (rm) rm.onclick = () => run(async () => { const m = await removePlain(); if (m) openSync(m); });
   } else {
     $('#sPush', body).onclick = () => run(pushFile);
     $('#sPull', body).onclick = () => { pullTarget = res; $('#fileIn').click(); };
@@ -1019,8 +1229,14 @@ async function openSettings() {
     <div id="sAccs">${accts(cur).map((a, i) => `<div class="catedit"><input class="inp" data-i="${i}" value="${esc(a.name)}" aria-label="Account name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(a.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
     <div class="row2" style="margin-top:6px"><input class="inp" id="sNewAcc" placeholder="New account or card" autocomplete="off"><button class="btn" id="sAddAcc">Add</button></div>
     <div class="hint">Shown as “Paid from” when adding a spend. An account that's in use can be renamed but not removed.</div>
+    <div class="section">Sync passphrase</div>
+    <div class="kv"><span>Passphrase</span><span>${crypt ? 'set on this device' : 'not set'}</span></div>
+    <div class="tools"><button class="btn" id="sPass">${crypt ? 'Change passphrase' : 'Set passphrase'}</button>${crypt ? '<button class="btn" id="sForget">Forget on this device</button>' : ''}</div>
+    <div class="hint">Encrypts the sync file in the cloud. Keep it in your password manager: without it the files in the cloud can't be read; entries on this device stay readable.</div>
+    <div class="result" id="sPassRes" hidden></div>
     <div class="section">Backup</div>
     <div class="tools"><button class="btn" id="sExport">Download backup</button><button class="btn" id="sImport">Import file</button></div>
+    <div class="hint">Download backup saves a plain, unencrypted file. Keep it out of the sync folder.</div>
     <div class="result" id="sRes" hidden></div>
     <div class="kv"><span>Entries on this device</span><span>${Object.values(S.entries).filter(e => !e.deleted).length}</span></div>
     <div class="kv"><span>Protected storage</span><span>${persisted ? 'yes' : 'not granted (sync regularly)'}</span></div>
@@ -1059,6 +1275,23 @@ async function openSettings() {
   });
   $('#sExport', body).addEventListener('click', () => { const d = new Date(); download(new File([JSON.stringify(exportData(), null, 1)], `spends-backup-${slug(S.device)}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`, {type: 'application/json'})); });
   $('#sImport', body).addEventListener('click', () => { pullTarget = $('#sRes', body); $('#fileIn').click(); });
+  const passRes = m => { const r = $('#sPassRes', body); r.innerHTML = m; r.hidden = false; };
+  $('#sPass', body).addEventListener('click', async () => {
+    try {
+      // In folder mode a device without a key goes through the folder, so it joins an existing setup.
+      if (!crypt && canFolder) { const m = await folderSync(false); openSettings(); toast(plain(m)); return; }
+      const ok = crypt ? await askPass('change') : await askPass('create', null, 'If another device already uses a passphrase, <b>Pull</b> its file first instead.');
+      if (!ok) return;
+      if (folderOK && dirHandle) { await writeOwn(dirHandle); save(); render(); }
+      openSettings(); toast(folderOK ? 'Passphrase set. Sync file saved, encrypted.' : 'Passphrase set. The next Push is encrypted with it.');
+    } catch (e) { if (e.name !== 'AbortError') passRes('⚠️ ' + esc(e.message || e)); }
+  });
+  const fg = $('#sForget', body); if (fg) fg.addEventListener('click', async () => {
+    if (!confirm('Forget the sync passphrase on this device? Folder sync pauses until you enter it again. Entries on this device stay.')) return;
+    await setCrypt(null);
+    if (folderOK && dirHandle) { try { await readFolder(dirHandle); } catch (e) { console.warn('Read', e); } }   // finds the file to join for the banner
+    render(); openSettings();
+  });
   openDlg($('#settingsDlg'));
 }
 $('#settingsBtn').addEventListener('click', openSettings);
@@ -1083,6 +1316,7 @@ function askPersist() { if (persistAsked || !navigator.storage || !navigator.sto
       S = {...f, ...saved, ui: {...f.ui, ...(saved.ui || {})}, cats: {...f.cats, ...(saved.cats || {})}, accts: {...f.accts, ...(saved.accts || {})}, dirty: saved.dirty || {}};
     }
   } catch (e) { console.error(e); }
+  try { const c = await store.get('crypt'); if (c && c.key instanceof CryptoKey) crypt = c; } catch (e) { console.warn('Key', e); }
   // v1.2.1: add the "Other" account once to lists saved by earlier versions
   if (!S.ui.addedOther) { for (const cur of Object.keys(CURS)) { if (!accts(cur).some(a => a.id === 'other')) accts(cur).push({id: 'other', name: 'Other'}); } S.ui.addedOther = true; save(); }
   // v1.3: new categories, Transfer becomes Net banking
@@ -1110,7 +1344,7 @@ function askPersist() { if (persistAsked || !navigator.storage || !navigator.sto
   initFolder().catch(e => console.warn('Folder', e));
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
 })();
-window.__spends = {get state() { return S; }, mergeData, exportData, parseAmount, suggestCat};
+window.__spends = {get state() { return S; }, get keyed() { return !!crypt; }, mergeData, exportData, parseAmount, suggestCat};
 </script>
 </body>
 </html>
