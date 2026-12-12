@@ -141,6 +141,14 @@ dialog::backdrop{background:var(--ml-backdrop)}
   dialog.sheet{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:94dvh}
 }
 .dlg{display:flex;flex-direction:column;max-height:inherit}
+/* lock screen: covers everything, also an open sheet (top layer, opened last) */
+dialog.lock{margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;background:var(--page);box-shadow:none}
+dialog.lock::backdrop{background:var(--page)}
+.lockin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:100%;padding:24px;text-align:center}
+.lockin h2{margin:0 0 8px;font-size:20px}
+.lockin img{border-radius:18px}
+.lockin .btn{min-width:200px}
+.lockin .btn svg{width:20px;height:20px}
 .dlghead{display:flex;align-items:center;gap:8px;padding:12px 12px 4px 18px}
 .dlghead h2{flex:1;margin:0;font-size:18px}
 .dlgbody{padding:6px 18px 12px;overflow:auto}
@@ -223,7 +231,7 @@ dialog::backdrop{background:var(--ml-backdrop)}
     <div class="dlgbody">
       <div class="field">
         <label for="fAmount">Amount</label>
-        <div class="amountbox"><span id="fSym">€</span><input id="fAmount" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="fAmountHint"><em id="fCalc"></em></div>
+        <div class="amountbox"><span id="fSym">€</span><input id="fAmount" autofocus inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="fAmountHint"><em id="fCalc"></em></div>
         <div class="hint" id="fAmountHint">Tip: add up several payments with +, e.g. 50+120</div>
       </div>
       <div class="field">
@@ -296,7 +304,7 @@ dialog::backdrop{background:var(--ml-backdrop)}
     <div class="dlgbody">
       <input type="text" id="pUser" autocomplete="username" value="Spends sync" hidden>
       <p id="pIntro" style="margin:4px 0 0"></p>
-      <div class="field"><label for="pPass">Passphrase</label><input class="inp" id="pPass" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="pPass">Passphrase</label><input class="inp" id="pPass" autofocus type="password" autocomplete="new-password"></div>
       <div class="field" id="pRepeat"><label for="pPass2">Repeat passphrase</label><input class="inp" id="pPass2" type="password" autocomplete="new-password"></div>
       <div class="err" id="pErr" role="alert"></div>
       <p class="hint" id="pHint"></p>
@@ -309,12 +317,22 @@ dialog::backdrop{background:var(--ml-backdrop)}
   </form>
 </dialog>
 
+<dialog id="lockDlg" class="lock" aria-labelledby="lockTitle">
+  <div class="lockin">
+    <img src="icon.svg" alt="" width="72" height="72">
+    <h2 id="lockTitle">Spends is locked</h2>
+    <button type="button" class="btn primary" id="lockBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Unlock</button>
+    <div class="err" id="lockErr" role="alert"></div>
+    <button type="button" class="btn" id="lockReset" hidden>Set up the lock again</button>
+  </div>
+</dialog>
+
 <input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" multiple hidden>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 
 <script>
 'use strict';
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.5';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -729,32 +747,19 @@ function dueAction(a, id) {
     toast(`Skipped ${d.last.title} this time`, 'Undo', () => { delete S.entries[d.fixedId]; delete S.dirty[d.fixedId]; changed(); });
   }
 }
-function copyFixed() {
-  const {cur, month} = S.ui; const prev = shiftMonth(month, -1);
-  const all = live(cur);
-  const src = all.filter(e => e.date.startsWith(prev) && e.cat === 'basics');
-  const have = all.filter(e => e.date.startsWith(month));
-  const [y, mo] = month.split('-').map(Number); const last = new Date(y, mo, 0).getDate();
-  const todo = src.filter(e => !have.some(h => h.cat === e.cat && h.amt === e.amt && (h.title || '').toLowerCase() === (e.title || '').toLowerCase()));
-  if (!todo.length) { toast('Basics for this month are already there.'); return; }
-  if (!confirm(`Add ${todo.length} Basics ${todo.length > 1 ? 'entries' : 'entry'} (${money(cur, total(todo))}) to ${monthName(month)}?`)) return;
-  const now = Date.now();
-  const ids = todo.map(e => {
-    const id = uid(); const d = Math.min(+e.date.slice(8, 10), last);
-    S.entries[id] = {id, cur, date: `${month}-${pad(d)}`, amt: e.amt, title: e.title, cat: e.cat, place: e.place || '', note: e.note || '', created: now, updated: now};
-    markDirty(id); return id;
-  });
-  changed();
-  toast(`Added ${ids.length} Basics entries`, 'Undo', () => { const t = Date.now(); ids.forEach(id => { S.entries[id] = {...S.entries[id], deleted: true, updated: t}; markDirty(id); }); changed(); });
-}
 
 /* ---------- dialogs + back button ---------- */
 // Dialogs can stack (the passphrase sheet opens over Sync or Settings): Back closes only the top one.
+// The lock screen (#lockDlg) is not part of the stack and has its own handlers (see "app lock").
 const dlgStack = [];
 let dlgBack = false;
-function openDlg(d) { if (d.open) return; d.showModal(); dlgStack.push(d); history.pushState({dlg: d.id}, ''); }
+function openDlg(d) {
+  if (d.open) return;
+  d.showModal(); dlgStack.push(d); history.pushState({dlg: d.id}, '');
+  if (appLocked) { raiseLock(); lockFocus = d.querySelector('[autofocus]'); }   // a sheet opened while locked (the Add shortcut at boot) goes under the lock
+}
 function closeDlg(d) { if (d.open) d.close(); }
-$$('dialog').forEach(d => {
+$$('dialog:not(#lockDlg)').forEach(d => {
   d.addEventListener('close', () => {
     const i = dlgStack.lastIndexOf(d); if (i >= 0) dlgStack.splice(i, 1);
     if (history.state && history.state.dlg === d.id) { dlgBack = true; history.back(); }
@@ -896,6 +901,7 @@ const ENC = 1, ITER = 600000, ITER_MAX = 5000000, DAY = 864e5;
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
 const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
 let crypt = null;   // {key: CryptoKey, salt, iter, since}
 class SyncError extends Error { constructor(code, msg) { super(msg); this.name = 'SyncError'; this.code = code; } }
 const isEnvelope = d => !!d && d.app === 'spends' && 'enc' in d;
@@ -918,7 +924,7 @@ async function deriveKey(pass, salt, iter) {
   return crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: iter}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
 }
 async function seal(obj) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const iv = rnd(12);
   const env = {app: 'spends', enc: ENC, salt: crypt.salt, iter: crypt.iter, since: crypt.since};
   const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: aad(env)}, crypt.key, te.encode(JSON.stringify(obj)));
   return {...env, iv: b64(iv), data: b64(new Uint8Array(data))};
@@ -969,7 +975,7 @@ $('#passForm').addEventListener('submit', async e => {
       c = {key: await deriveKey(pass, env.salt, env.iter), salt: env.salt, iter: env.iter, since: env.since};
       await unseal(env, c.key);
     } else {
-      const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      const salt = b64(rnd(16));
       c = {key: await deriveKey(pass, salt, ITER), salt, iter: ITER, since: Date.now()};
     }
     await setCrypt(c);
@@ -1215,11 +1221,13 @@ async function openSettings() {
   const cur = S.ui.cur; const body = $('#setBody');
   const counts = {}; live(cur).forEach(e => { counts[e.cat] = (counts[e.cat] || 0) + 1; });
   const persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false;
+  const lockRow = lockOn() || await lockAvail();
   body.innerHTML = `
     <div class="section">This device</div>
     <div class="field"><label for="sDev">Device name (used for the sync file name)</label>
       <input class="inp" id="sDev" value="${esc(S.device)}" autocomplete="off"><div class="hint">File: <span id="sDevFile">${esc(fileName())}</span>. Give each device its own name.</div></div>
     <div class="field"><span class="flabel">Theme</span><div class="seg" id="sTheme" role="tablist">${['system', 'light', 'dark'].map(t => `<button role="tab" data-t="${t}" aria-selected="${S.ui.theme === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
+    ${lockRow ? lockSettings() : ''}
     ${installEvt ? '<button class="btn block" id="sInstall">Install as app</button>' : ''}
     <div class="section">Categories · ${CURS[cur].sym} ${cur} tab</div>
     <div id="sCats">${cats(cur).map((c, i) => `<div class="catedit"><i class="sw" style="background:${catColor(c)}"></i><input class="inp" data-i="${i}" value="${esc(c.name)}" aria-label="Category name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(c.name)}" ${counts[c.id] ? `title="Used by ${counts[c.id]} entries"` : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
@@ -1243,6 +1251,7 @@ async function openSettings() {
     <div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>`;
   $('#sDev', body).addEventListener('input', e => { S.device = e.target.value.trim() || guessDevice(); $('#sDevFile', body).textContent = fileName(); save(); });
   $('#sTheme', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.theme = b.dataset.t; applyTheme(); save(); $$('#sTheme button', body).forEach(x => x.setAttribute('aria-selected', x === b)); });
+  bindLockSettings(body);
   const inst = $('#sInstall', body); if (inst) inst.onclick = async () => { installEvt.prompt(); installEvt = null; inst.remove(); };
   const touchCats = () => { S.cats[cur].updated = Date.now(); markDirty('cats:' + cur); learnCache = null; save(); render(); };
   $$('#sCats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = cats(cur)[+inp.dataset.i].name; return; } cats(cur)[+inp.dataset.i].name = v; touchCats(); }));
@@ -1300,10 +1309,138 @@ $('#settingsDlg').addEventListener('close', () => render());
 function applyTheme() {
   const t = S.ui.theme;
   if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
-  const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   const page = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
   if (page) $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', page));
 }
+/* ---------- app lock ---------- */
+// The phone's fingerprint or screen lock, through WebAuthn with the platform authenticator (copied from
+// Notes item 07). A gate, not encryption: the data stays readable in IndexedDB, and Android's own
+// encryption covers a lost phone. S.ui.lock = {id, after}: local to this device, never exported.
+const LOCK_AFTER = [[0, 'Immediately'], [60000, '1 min'], [300000, '5 min']];   // [ms in the background, label]
+const LOCK_DEFAULT = 60000, PROMPT_MS = 60000;
+const lockDlg = $('#lockDlg');
+// veiled: covered on the way to the background, may open without a prompt; away: a real trip to the background.
+let appLocked = false, lockBusy = false, veiled = false, away = false, hiddenAt = 0, lockFocus = null;
+const lockOn = () => !!(S.ui.lock && S.ui.lock.id);
+const lockAfter = () => { const a = S.ui.lock && S.ui.lock.after; return LOCK_AFTER.some(([ms]) => ms === a) ? a : LOCK_DEFAULT; };
+const b64u = buf => b64(new Uint8Array(buf)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/'));
+// Byte 32 of the authenticator data holds the flags; 0x04: the phone verified the user (fingerprint or PIN).
+const verified = data => !!data && data.byteLength > 32 && (new Uint8Array(data)[32] & 4) === 4;
+async function lockAvail() {
+  try { return !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
+}
+// A new credential on this device, made with the phone's screen lock; resolves to its id.
+async function lockCreate() {
+  const c = await navigator.credentials.create({publicKey: {
+    challenge: rnd(32), rp: {name: 'Spends'},
+    user: {id: rnd(16), name: 'Spends lock', displayName: 'Spends lock'},
+    pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+    authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'},   // the id is stored, so no passkey
+    attestation: 'none', timeout: PROMPT_MS}});
+  if (!c || !c.response.getAuthenticatorData || !verified(c.response.getAuthenticatorData())) throw new Error('Not verified');
+  return b64u(c.rawId);
+}
+// True when the phone confirmed the user with the stored credential.
+async function lockCheck() {
+  const a = await navigator.credentials.get({publicKey: {
+    challenge: rnd(32), allowCredentials: [{type: 'public-key', id: unb64u(S.ui.lock.id), transports: ['internal']}],
+    userVerification: 'required', timeout: PROMPT_MS}});
+  return !!a && b64u(a.rawId) === S.ui.lock.id && verified(a.response.authenticatorData);
+}
+function lock() {
+  if (appLocked) return;
+  appLocked = true; lockFocus = document.activeElement; $('#lockErr').textContent = ''; $('#lockReset').hidden = true;
+  lockDlg.showModal();
+}
+// Focus goes back where it was, or to the first field of a sheet that opened under the lock (the Add shortcut).
+function unlock() { appLocked = veiled = false; lockDlg.close(); if (lockFocus && lockFocus.isConnected) lockFocus.focus(); lockFocus = null; }
+// The lock screen goes back on top of a sheet opened after it; its close handler sees it open again.
+function raiseLock() { lockDlg.close(); lockDlg.showModal(); }
+// `asked`: the user tapped Unlock, so a failure is reported and offers a new setup.
+async function tryUnlock(asked) {
+  if (lockBusy || !appLocked) return;
+  lockBusy = true; $('#lockErr').textContent = '';
+  try {
+    if (await lockCheck()) unlock();
+    else throw new Error('Not verified');
+  } catch (e) {
+    if (asked) { $('#lockErr').textContent = 'Not unlocked. Try again.'; $('#lockReset').hidden = false; }
+  } finally { lockBusy = false; }
+}
+// After the credential is gone (deleted from the password manager): a new one, again with the screen lock.
+async function lockReset() {
+  if (lockBusy || !appLocked) return;
+  lockBusy = true; $('#lockErr').textContent = '';
+  try { S.ui.lock = {...S.ui.lock, id: await lockCreate()}; save(); unlock(); toast('Lock set up again.'); }
+  catch (e) { $('#lockErr').textContent = 'Not set up. Try again.'; }
+  finally { lockBusy = false; }
+}
+// At boot, before the first render: amounts never show unlocked. A phone without a screen lock has no
+// authenticator any more, so the app opens; removing the screen lock needs the screen lock itself.
+async function lockBoot() {
+  if (!lockOn()) return;
+  lock();
+  if (!(await lockAvail())) { unlock(); toast('The phone has no screen lock, so the app lock is off.'); return; }
+  if (document.visibilityState === 'visible') tryUnlock(false); else away = true;   // started in the background: ask on return
+}
+$('#lockBtn').addEventListener('click', () => tryUnlock(true));
+$('#lockReset').addEventListener('click', lockReset);
+lockDlg.addEventListener('cancel', e => e.preventDefault());                                     // Escape and Back
+lockDlg.addEventListener('close', () => { if (appLocked && !lockDlg.open) lockDlg.showModal(); });  // a close the page could not prevent
+// Hidden: the lock screen covers the app at once, so the recent-apps preview shows no amounts. Visible again
+// within the delay: it opens without asking; later it asks. Only a trip to the background that started
+// with no prompt open counts (`away`): the system prompt may hide the page itself, and its return must
+// not start the next prompt.
+document.addEventListener('visibilitychange', () => {
+  if (!lockOn()) return;
+  if (document.visibilityState === 'hidden') {
+    if (lockBusy) return;
+    away = true; hiddenAt = Date.now();
+    if (!appLocked) { lock(); veiled = true; }
+    return;
+  }
+  if (!away) return;
+  away = false;
+  if (!appLocked) return;
+  if (veiled && Date.now() - hiddenAt < lockAfter()) { unlock(); return; }
+  veiled = false; tryUnlock(false);
+});
+function lockSettings() {
+  const on = lockOn(), after = lockAfter();
+  return `<div class="field"><span class="flabel">App lock</span><div class="seg" id="sLock" role="tablist">${[['off', 'Off'], ['on', 'On']].map(([k, t]) => `<button role="tab" data-lock="${k}" aria-selected="${(k === 'on') === on}">${t}</button>`).join('')}</div>
+      <div class="hint">Asks for your fingerprint or phone screen lock when the app opens.</div><div class="err" id="sLockErr" role="alert"></div></div>
+    <div class="field" id="sAfterF"${on ? '' : ' hidden'}><span class="flabel">Lock after</span><div class="seg" id="sAfter" role="tablist">${LOCK_AFTER.map(([ms, t]) => `<button role="tab" data-after="${ms}" aria-selected="${ms === after}">${t}</button>`).join('')}</div>
+      <div class="hint">Time in the background before it asks again.</div></div>`;
+}
+function bindLockSettings(body) {
+  const seg = $('#sLock', body); if (!seg) return;
+  const show = () => {
+    $$('#sLock button', body).forEach(x => x.setAttribute('aria-selected', String((x.dataset.lock === 'on') === lockOn())));
+    $$('#sAfter button', body).forEach(x => x.setAttribute('aria-selected', String(+x.dataset.after === lockAfter())));
+    $('#sAfterF', body).hidden = !lockOn();
+  };
+  seg.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b || lockBusy) return;
+    const want = b.dataset.lock === 'on'; if (want === lockOn()) return;
+    const err = $('#sLockErr', body); err.textContent = ''; lockBusy = true;
+    try {
+      if (want) { S.ui.lock = {id: await lockCreate(), after: lockAfter()}; toast('App lock is on.'); }
+      else if (await lockCheck()) { delete S.ui.lock; toast('App lock is off.'); }
+      else throw new Error('Not verified');
+      save();
+    } catch (e) { err.textContent = want ? 'The lock is not on: not confirmed.' : 'The lock stays on: not confirmed.'; }
+    finally {
+      lockBusy = false; show();
+      if (lockOn() && document.visibilityState === 'hidden') lock();   // left during the prompt: Unlock on return
+    }
+  });
+  $('#sAfter', body).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !lockOn()) return;
+    S.ui.lock = {...S.ui.lock, after: +b.dataset.after}; save(); show();
+  });
+}
+
 let persistAsked = false;
 function askPersist() { if (persistAsked || !navigator.storage || !navigator.storage.persist) return; persistAsked = true; navigator.storage.persist().catch(() => {}); }
 
@@ -1316,6 +1453,7 @@ function askPersist() { if (persistAsked || !navigator.storage || !navigator.sto
       S = {...f, ...saved, ui: {...f.ui, ...(saved.ui || {})}, cats: {...f.cats, ...(saved.cats || {})}, accts: {...f.accts, ...(saved.accts || {})}, dirty: saved.dirty || {}};
     }
   } catch (e) { console.error(e); }
+  applyTheme(); lockBoot();   // locks before the first render, in the chosen theme; the prompt runs while the boot goes on
   try { const c = await store.get('crypt'); if (c && c.key instanceof CryptoKey) crypt = c; } catch (e) { console.warn('Key', e); }
   // v1.2.1: add the "Other" account once to lists saved by earlier versions
   if (!S.ui.addedOther) { for (const cur of Object.keys(CURS)) { if (!accts(cur).some(a => a.id === 'other')) accts(cur).push({id: 'other', name: 'Other'}); } S.ui.addedOther = true; save(); }
