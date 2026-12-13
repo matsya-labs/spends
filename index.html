@@ -107,6 +107,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--page);padding:calc(8
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.07)}
 .btn.danger{color:var(--danger)}
+.btn.danger.strong{border-color:var(--danger)}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
@@ -153,7 +154,7 @@ dialog.lock::backdrop{background:var(--page)}
 .dlghead h2{flex:1;margin:0;font-size:18px}
 .dlgbody{padding:6px 18px 12px;overflow:auto}
 .dlgfoot{display:flex;gap:8px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
-.dlgfoot .spacer{flex:1}
+.dlgfoot .spacer,.tools .spacer{flex:1}
 .field{margin:12px 0}
 .field>label,.flabel{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:6px}
 .inp{width:100%;min-height:46px;border:1px solid var(--line);background:var(--page);border-radius:12px;padding:10px 12px;outline:none}
@@ -332,7 +333,7 @@ dialog.lock::backdrop{background:var(--page)}
 
 <script>
 'use strict';
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.5.1';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -1248,7 +1249,9 @@ async function openSettings() {
     <div class="result" id="sRes" hidden></div>
     <div class="kv"><span>Entries on this device</span><span>${Object.values(S.entries).filter(e => !e.deleted).length}</span></div>
     <div class="kv"><span>Protected storage</span><span>${persisted ? 'yes' : 'not granted (sync regularly)'}</span></div>
-    <div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>`;
+    <div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>
+    <div class="section">Start fresh</div>
+    <div id="sWipe"></div>`;
   $('#sDev', body).addEventListener('input', e => { S.device = e.target.value.trim() || guessDevice(); $('#sDevFile', body).textContent = fileName(); save(); });
   $('#sTheme', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.theme = b.dataset.t; applyTheme(); save(); $$('#sTheme button', body).forEach(x => x.setAttribute('aria-selected', x === b)); });
   bindLockSettings(body);
@@ -1301,7 +1304,47 @@ async function openSettings() {
     if (folderOK && dirHandle) { try { await readFolder(dirHandle); } catch (e) { console.warn('Read', e); } }   // finds the file to join for the banner
     render(); openSettings();
   });
+  wipeIdle(body);
   openDlg($('#settingsDlg'));
+}
+// Delete all data asks first, in place of its button; Cancel puts the button back.
+function wipeIdle(body) {
+  const box = $('#sWipe', body);
+  box.innerHTML = '<button type="button" class="btn block danger" id="sWipeBtn">Delete all data</button>';
+  $('#sWipeBtn', box).onclick = () => askWipe(body);
+}
+async function askWipe(body) {
+  const box = $('#sWipe', body), h = canFolder ? (dirHandle || await store.get('dir')) : null;
+  box.innerHTML = `<p>Delete every spend on this device${h ? ` and every spends-*.json file in “${esc(h.name)}”` : ''}? Categories, accounts and the sync passphrase stay. This can't be undone. Download a backup first if you might want the spends.</p>
+    <div class="tools"><span class="spacer"></span><button type="button" class="btn" id="sWipeNo">Cancel</button><button type="button" class="btn danger strong" id="sWipeYes">Delete everything</button></div>`;
+  $('#sWipeNo', box).onclick = () => wipeIdle(body);
+  $('#sWipeYes', box).onclick = async () => {
+    try { const n = await wipeAll(); closeDlg($('#settingsDlg')); toast(`Deleted all data${n ? `, and ${n} sync file${n > 1 ? 's' : ''}` : ''}`); }
+    catch (e) { const r = $('#sRes', body); r.textContent = '⚠️ ' + (e.message || e); r.hidden = false; }
+  };
+}
+// Start fresh (copied from Lists 07): deletes this app's sync files in the connected folder (this
+// device's and any other's, encrypted or plain, so none brings the old entries back), then empties the
+// entries in IndexedDB. The folder goes first: when it can't be opened, nothing is deleted. Device name,
+// theme, categories, accounts, sync folder, passphrase and app lock stay. Returns the number of files
+// deleted. Another device that still has the entries writes them again on its next change.
+async function wipeAll() {
+  clearTimeout(autoT); clearTimeout(saveTimer);
+  const h = canFolder ? (dirHandle || await store.get('dir')) : null;
+  let files = 0;
+  if (h) {
+    if ((await h.queryPermission({mode: 'readwrite'})) !== 'granted' && (await h.requestPermission({mode: 'readwrite'})) !== 'granted') throw new Error('Folder access was not allowed. Nothing was deleted.');
+    const names = [];
+    for await (const [name, fh] of h.entries()) if (fh.kind === 'file' && FILE_RE.test(name)) names.push(name);
+    for (const name of names) { await h.removeEntry(name); files++; }
+    dirHandle = h; folderOK = true; needReconnect = false;
+  }
+  S.entries = {}; S.dirty = {};
+  folderInfo = {plain: [], locked: [], joinFrom: null, adopt: null}; writeErr = '';
+  learnCache = null;
+  await store.set('state', S);
+  render();
+  return files;
 }
 $('#settingsBtn').addEventListener('click', openSettings);
 $('#settingsDlg').addEventListener('close', () => render());
