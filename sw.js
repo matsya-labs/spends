@@ -1,6 +1,6 @@
 // Spends service worker: makes the app work offline.
 // Bump VERSION whenever you change index.html so phones pick up the new build.
-const VERSION = 'spends-v1.5.1';
+const VERSION = 'spends-v1.5.2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './matsya.css', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('spends-v') && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
