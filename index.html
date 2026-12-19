@@ -17,7 +17,7 @@
      matsya.css also switches light/dark by OS setting or data-theme. */
   --page:var(--ml-gray-50);--surface:var(--ml-surface);--ink:var(--ml-text);--ink2:var(--ml-text-muted);--line:var(--ml-gray-200);--axis:var(--ml-gray-300);
   --ring:var(--ml-gray-200);--track:var(--ml-gray-100);--accent:var(--ml-accent);--accent-ink:var(--ml-gray-0);--wash:var(--ml-highlight-bg);
-  --danger:var(--ml-danger);--ok:var(--ml-success);--warnbg:var(--ml-warn-soft);--warnink:var(--ml-warn);
+  --danger:var(--ml-danger);--ok:var(--ml-success);--inv:var(--ml-info);--warnbg:var(--ml-warn-soft);--warnink:var(--ml-warn);
   --c0:var(--ml-gray-400);--c1:var(--ml-cat-1);--c2:var(--ml-cat-2);--c3:var(--ml-cat-3);--c4:var(--ml-cat-4);--c5:var(--ml-cat-5);--c6:var(--ml-cat-6);
   --c7:var(--ml-cat-7);--c8:var(--ml-cat-8);--c9:var(--ml-cat-9);--c10:var(--ml-cat-10);--c11:var(--ml-cat-11);
   --shadow:0 1px 2px var(--ml-shadow);--segsel:var(--ml-surface);
@@ -221,6 +221,10 @@ details.fold:not([open]){padding-block:10px}
 .split span{color:var(--ink2)}
 .split b{color:var(--ink);font-weight:650;margin-left:4px}
 .split b.in{color:var(--ok)}
+.inv,.split b.inv{color:var(--inv)}
+.split.three{flex-wrap:wrap}
+.goal{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);margin:2px 0 6px}
+.goal b{color:var(--ink);font-weight:650}
 .catrow.static{cursor:default}
 .catrow.static:hover{background:transparent}
 .chart .incl{fill:none;stroke:var(--ok);stroke-width:2;pointer-events:none}
@@ -274,6 +278,7 @@ details.fold:not([open]){padding-block:10px}
       <div class="seg kind" id="fKind" role="tablist" aria-label="Entry type">
         <button type="button" role="tab" data-k="out">Spend</button>
         <button type="button" role="tab" data-k="in">Money in</button>
+        <button type="button" role="tab" data-k="inv">Invested</button>
       </div>
       <div class="field">
         <label for="fAmount">Amount</label>
@@ -392,7 +397,7 @@ details.fold:not([open]){padding-block:10px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.7';
+const APP_VERSION = '1.8';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -422,6 +427,10 @@ const NONE = '_none';
 // Money in (since 1.6): income categories per tab; Refund is a fixed choice next to them.
 const DEFAULT_ICATS = [['salary', 'Salary'], ['interest', 'Interest'], ['cashback', 'Cashback'], ['gift', 'Gift'], ['other', 'Other']];
 const REFUND = '_refund';
+// Investment types per tab (since 1.8): where money goes that is put aside, not spent.
+const DEFAULT_VCATS = {EUR: [['etf', 'ETF savings plan'], ['stocks', 'Stocks'], ['pension', 'Pension'], ['savings', 'Savings'], ['other', 'Other']],
+  INR: [['mf', 'Mutual fund SIP'], ['ppf', 'PPF'], ['nps', 'NPS'], ['stocks', 'Stocks'], ['fd', 'Deposits'], ['other', 'Other']]};
+const INV_RULES = {etf: ['etf', 'sparplan', 'savings plan', 'msci', 'vanguard', 'ishares'], mf: ['sip', 'mutual fund', 'elss', 'index fund', 'nifty'], ppf: ['ppf'], nps: ['nps'], pension: ['pension', 'rente', 'riester', 'rürup', 'altersvorsorge'], stocks: ['stocks', 'shares', 'aktien', 'stock'], fd: ['fd', 'rd', 'fixed deposit', 'recurring deposit'], savings: ['tagesgeld', 'festgeld', 'savings']};
 const IN_RULES = {_refund: ['refund', 'erstattung', 'rückerstattung', 'gutschrift', 'reimbursement', 'returned'], salary: ['salary', 'gehalt', 'lohn', 'payroll', 'bonus'], interest: ['interest', 'zinsen', 'dividend'], cashback: ['cashback', 'cash back', 'rewards'], gift: ['gift', 'geschenk']};
 
 /* ---------- small helpers ---------- */
@@ -496,6 +505,7 @@ const store = (() => {
 /* ---------- state ---------- */
 const defAccts = cur => DEFAULT_ACCTS[cur].map(([id, name]) => ({id, name}));
 const defIcats = () => DEFAULT_ICATS.map(([id, name]) => ({id, name}));
+const defVcats = cur => DEFAULT_VCATS[cur].map(([id, name]) => ({id, name}));
 const defCats = () => DEFAULT_CATS.map(([id, name, slot], i) => ({id, name, slot: slot || i + 1}));
 const NEW_CATS_V13 = [['subs', 'Subscriptions', 10], ['fun', 'Entertainment', 11]];
 function guessDevice() { const ua = navigator.userAgent; if (/Pixel/i.test(ua)) return 'pixel'; if (/Android/i.test(ua)) return 'phone'; if (/Linux/i.test(ua)) return 'ubuntu'; return 'laptop'; }
@@ -506,6 +516,7 @@ function freshState() {
     cats: {EUR: {list: defCats(), updated: 0}, INR: {list: defCats(), updated: 0}},
     accts: {EUR: {list: defAccts('EUR'), updated: 0}, INR: {list: defAccts('INR'), updated: 0}},
     icats: {EUR: {list: defIcats(), updated: 0}, INR: {list: defIcats(), updated: 0}},
+    vcats: {EUR: {list: defVcats('EUR'), updated: 0}, INR: {list: defVcats('INR'), updated: 0}},
     dirty: {}, lastPush: 0, lastPull: 0,
     ui: {cur: 'EUR', view: 'month', month: t.slice(0, 7), year: +t.slice(0, 4), cat: null, acc: null, grid: 'cat', lastAcc: {}, lastVia: {}, theme: 'system'}
   };
@@ -520,17 +531,25 @@ let learnCache = null;
 function changed() { learnCache = null; save(); render(); autoSave(); }
 
 const live = cur => Object.values(S.entries).filter(e => !e.deleted && e.cur === cur);
-// kind: a missing kind is a spend (every entry before 1.6); refunds take money off the spend side.
-const kindOf = e => e.kind === 'refund' || e.kind === 'income' ? e.kind : 'spend';
-const sideOf = e => kindOf(e) === 'spend' ? 'out' : 'in';
-const signed = e => kindOf(e) === 'refund' ? -e.amt : kindOf(e) === 'income' ? 0 : e.amt;
-const net = arr => arr.reduce((a, e) => a + signed(e), 0);   // spent, after refunds; income left out
-const incomeOf = arr => arr.reduce((a, e) => a + (kindOf(e) === 'income' ? e.amt : 0), 0);
+// kind: a missing kind is a spend (every entry before 1.6); refunds take money off the spend side;
+// income is money in, invest (since 1.8) money put aside: both stay out of every spend number.
+const kindOf = e => e.kind === 'refund' || e.kind === 'income' || e.kind === 'invest' ? e.kind : 'spend';
+const sideOf = e => ({spend: 'out', invest: 'inv'})[kindOf(e)] || 'in';
+const isOut = e => kindOf(e) === 'spend' || kindOf(e) === 'refund';
+const signed = e => kindOf(e) === 'refund' ? -e.amt : isOut(e) ? e.amt : 0;
+const net = arr => arr.reduce((a, e) => a + signed(e), 0);   // spent, after refunds; income and investments left out
+const sumKind = (arr, k) => arr.reduce((a, e) => a + (kindOf(e) === k ? e.amt : 0), 0);
+const incomeOf = arr => sumKind(arr, 'income'), investOf = arr => sumKind(arr, 'invest');
+const KIND_LEAD = {income: 'Money in · ', invest: 'Invested · '};   // before the type name in rows
 const sumAmt = arr => arr.reduce((a, e) => a + e.amt, 0);
 function icats(cur) { return S.icats[cur].list; }
-function icatName(cur, id) { if (id === REFUND) return 'Refund'; const c = icats(cur).find(x => x.id === id); return c ? c.name : (id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Other'); }
+function vcats(cur) { return S.vcats[cur].list; }
+// name for an id whose list entry is gone: the id with a capital, or `none` without an id
+const capId = (id, none) => id ? id.charAt(0).toUpperCase() + id.slice(1) : none;
+function vcatName(cur, id) { const c = vcats(cur).find(x => x.id === id); return c ? c.name : capId(id, 'Other'); }
+function icatName(cur, id) { if (id === REFUND) return 'Refund'; const c = icats(cur).find(x => x.id === id); return c ? c.name : capId(id, 'Other'); }
 // Name and colour of an entry's category, for every kind.
-function catOf(cur, e) { if (kindOf(e) === 'income') return {name: icatName(cur, e.cat), color: 'var(--ok)'}; const c = catInfo(cur, e.cat); return {name: c.name, color: catColor(c)}; }
+function catOf(cur, e) { if (kindOf(e) === 'income') return {name: icatName(cur, e.cat), color: 'var(--ok)'}; if (kindOf(e) === 'invest') return {name: vcatName(cur, e.cat), color: 'var(--inv)'}; const c = catInfo(cur, e.cat); return {name: c.name, color: catColor(c)}; }
 // Refunded amount per spend id, from the live refunds of a tab; skip leaves out the refund being edited.
 function backMap(cur, skip) { const m = {}; live(cur).forEach(e => { if (e.kind === 'refund' && e.of && e.id !== skip) m[e.of] = (m[e.of] || 0) + e.amt; }); return m; }
 // money() with a real minus sign for amounts below zero (refunds bigger than spends)
@@ -546,7 +565,7 @@ const perOf = (cur, id) => { const c = cats(cur).find(x => x.id === id); return 
 function budgetSums(cur, arr) {
   const r = {month: 0, cat: {}, bills: 0};
   arr.forEach(e => {
-    if (kindOf(e) === 'income') return;
+    if (!isOut(e)) return;
     const v = signed(e);
     if (isYearlyBill(e)) { r.bills += v; return; }
     r.cat[e.cat] = (r.cat[e.cat] || 0) + v;
@@ -572,9 +591,10 @@ function crossedBudget(cur, date, before) {
 // Fill toward the budget in the given colour, orange from 90 %, red over; mark = how far the period is (0–1).
 function budBar(spent, budget, color, mark) {
   const f = budget > 0 ? spent / budget : 0;
-  const col = f > 1 ? 'var(--danger)' : f >= 0.9 ? 'var(--warnink)' : color;
-  return `<span class="bud" aria-hidden="true"><span style="width:${Math.min(100, Math.max(0, f * 100)).toFixed(1)}%;background:${col}"></span>${mark != null ? `<i style="left:${(mark * 100).toFixed(1)}%"></i>` : ''}</span>`;
+  return fillBar(f, f > 1 ? 'var(--danger)' : f >= 0.9 ? 'var(--warnink)' : color, mark);
 }
+// A bar filled to f (0–1) in col, with a mark for how far the period is.
+const fillBar = (f, col, mark) => `<span class="bud" aria-hidden="true"><span style="width:${Math.min(100, Math.max(0, f * 100)).toFixed(1)}%;background:${col}"></span>${mark != null ? `<i style="left:${(mark * 100).toFixed(1)}%"></i>` : ''}</span>`;
 const budLeft = (cur, spent, budget) => spent > budget ? `<b class="over">${money(cur, spent - budget, {round: true})} over</b>` : `${money(cur, budget - spent, {round: true})} left`;
 // How far a month or a year has gone, 0–1 (1 for past, 0 for future).
 function monthDone(month) {
@@ -600,12 +620,24 @@ function yearBudgetRows(cur, year) {
     </div>`}));
 }
 
-// Money in and Net line of the month and year cards
-const inSplit = (cur, inc, spent) => inc ? `<div class="split num"><span>Money in<b class="in">+${money(cur, inc, {round: true})}</b></span><span>Net<b>${inc - spent < 0 ? '−' : '+'}${money(cur, Math.abs(inc - spent), {round: true})}</b></span></div>` : '';
+// Money in, Invested and Net line of the month and year cards; Net only with money in
+function inSplit(cur, inc, spent, inv = 0) {
+  if (!inc && !inv) return '';
+  const left = inc - spent - inv, parts = [];
+  if (inc) parts.push(`<span>Money in<b class="in">+${money(cur, inc, {round: true})}</b></span>`);
+  if (inv) parts.push(`<span>Invested<b class="inv">${money(cur, inv, {round: true})}</b></span>`);
+  if (inc) parts.push(`<span>Net<b>${left < 0 ? '−' : '+'}${money(cur, Math.abs(left), {round: true})}</b></span>`);
+  return `<div class="split num${parts.length > 2 ? ' three' : ''}">${parts.join('')}</div>`;
+}
+// Bar toward an investment target: sky until met, then green; never red. mark = how far the period is.
+function goalBar(v, target, mark) {
+  const f = target > 0 ? v / target : 0;
+  return fillBar(f, f >= 1 ? 'var(--ok)' : 'var(--inv)', mark);
+}
 function cats(cur) { return S.cats[cur].list; }
 function catInfo(cur, id) {
   const c = cats(cur).find(x => x.id === id);
-  return c || {id, name: id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Uncategorised', slot: 0};
+  return c || {id, name: capId(id, 'Uncategorised'), slot: 0};
 }
 const catColor = c => `var(--c${c.slot >= 1 && c.slot <= 11 ? c.slot : 0})`;
 function accts(cur) { return S.accts[cur].list; }
@@ -618,7 +650,7 @@ function learned(cur, side = 'out') {
   if (learnCache && learnCache.cur === cur && learnCache.side === side) return learnCache;
   const t = {}, p = {}, tc = {}, pc = {}, ta = {}, pa = {}, tv = {}, pv = {};
   live(cur).filter(e => sideOf(e) === side).sort((a, b) => a.updated - b.updated).forEach(x => {
-    const e = side === 'in' && x.kind === 'refund' ? {...x, cat: REFUND} : x;
+    const e = side === 'in' && x.kind === 'refund' ? {...x, cat: REFUND} : x;   // side: 'out', 'in' or 'inv'
     const k = (e.title || '').trim().toLowerCase();
     if (k) { t[k] = e.cat; tc[k] = tc[k] || {n: 0, label: e.title.trim()}; tc[k].n++; tc[k].label = e.title.trim(); if (e.acc) ta[k] = e.acc; if (e.via) tv[k] = e.via; }
     const pk = (e.place || '').trim().toLowerCase();
@@ -634,8 +666,8 @@ function suggestCat(cur, title, place, side = 'out') {
   if (pk && L.p[pk]) return L.p[pk];
   const s = `${title || ''} ${place || ''}`.toLowerCase();
   if (!s.trim()) return null;
-  const ids = new Set(side === 'in' ? [REFUND, ...icats(cur).map(c => c.id)] : cats(cur).map(c => c.id));
-  for (const [cat, kws] of Object.entries(side === 'in' ? IN_RULES : SEED_RULES)) {
+  const ids = new Set(side === 'in' ? [REFUND, ...icats(cur).map(c => c.id)] : side === 'inv' ? vcats(cur).map(c => c.id) : cats(cur).map(c => c.id));
+  for (const [cat, kws] of Object.entries(side === 'in' ? IN_RULES : side === 'inv' ? INV_RULES : SEED_RULES)) {
     if (!ids.has(cat)) continue;
     for (const kw of kws) if (new RegExp(`(^|[^a-z])${escRe(kw)}($|[^a-z])`).test(s)) return cat;
   }
@@ -677,15 +709,16 @@ function renderMonth() {
   const prev = shiftMonth(month, -1);
   const prevItems = all.filter(e => e.date.startsWith(prev));
   const sum = net(items), psum = net(prevItems);
-  const outItems = items.filter(e => kindOf(e) !== 'income');
-  const inc = incomeOf(items), refunded = sumAmt(items.filter(e => e.kind === 'refund'));
+  const outItems = items.filter(isOut);
+  const inc = incomeOf(items), inv = investOf(items), refunded = sumAmt(items.filter(e => e.kind === 'refund'));
   let delta = '';
   if (psum > 0 && sum < 0) delta = `${monthName(prev, false)}: ${money(cur, psum, {round: true})}`;
   else if (psum > 0) {
     const pct = Math.round((sum - psum) / psum * 100);
     const arrow = pct > 0 ? '▲' : pct < 0 ? '▼' : '•';
     delta = `${arrow} ${Math.abs(pct)}% vs ${monthName(prev, false)} (${money(cur, psum, {round: true})})`;
-  } else delta = `Nothing recorded for ${monthName(prev, false)}`;
+  // a month with only money in or investments had no spends, but something was recorded
+  } else delta = prevItems.some(isOut) ? `${monthName(prev, false)}: ${minus(cur, psum, {round: true})}` : prevItems.length ? `No spends in ${monthName(prev, false)}` : `Nothing recorded for ${monthName(prev, false)}`;
 
   // per category; a category with a monthly budget shows even before its first spend of the month
   const byCat = {};
@@ -730,6 +763,17 @@ function renderMonth() {
   const byInc = {};
   items.forEach(e => { if (kindOf(e) === 'income') byInc[e.cat] = (byInc[e.cat] || 0) + e.amt; });
   const imax = Math.max(1, ...Object.values(byInc));
+  // invested by type, and the monthly target (not for future months or months with no entries)
+  const byInv = {};
+  items.forEach(e => { if (kindOf(e) === 'invest') byInv[e.cat] = (byInv[e.cat] || 0) + e.amt; });
+  const vmax = Math.max(1, ...Object.values(byInv)), T = month <= todayStr().slice(0, 7) && items.length ? S.vcats[cur].target || 0 : 0;
+  const invRows = (T ? `<div class="goal num"><span>Target: <b>${money(cur, inv, {round: true})}</b> of ${money(cur, T, {round: true})}</span><span>${inv >= T ? '<b class="in">Met</b>' : `${money(cur, T - inv, {round: true})} to go`}</span></div>${goalBar(inv, T, mDone)}<div style="height:8px"></div>` : '')
+    + Object.keys(byInv).sort((a, b) => byInv[b] - byInv[a]).map(id => `<div class="catrow static">
+      <span class="nm"><i class="sw" style="background:var(--inv)"></i>${esc(vcatName(cur, id))}</span>
+      <span class="amt">${money(cur, byInv[id], {round: true})}${pctOf(byInv[id], inv)}</span>
+      ${barOf(byInv[id], vmax, 'var(--inv)')}
+    </div>`).join('');
+  const invPeek = `<span class="${T && inv >= T ? 'in' : 'inv'} num">${money(cur, inv, {round: true})}${T ? ` of ${money(cur, T, {round: true})}` : ''}</span>`;
   const incRows = Object.keys(byInc).sort((a, b) => byInc[b] - byInc[a]).map(id => `<div class="catrow static">
       <span class="nm">${esc(icatName(cur, id))}</span>
       <span class="amt">${money(cur, byInc[id], {round: true})}${pctOf(byInc[id], inc)}</span>
@@ -752,19 +796,19 @@ function renderMonth() {
       <span class="amt">${minus(cur, byAcc[id], {round: true})}${pctOf(byAcc[id], accPos)}</span>
       ${barOf(byAcc[id], amax, id === NONE ? 'var(--c0)' : 'var(--accent)')}
     </button>`).join('');
-  const shown = items.filter(e => (!fcat || (kindOf(e) !== 'income' && e.cat === fcat)) && (!facc || (e.acc || NONE) === facc)).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+  const shown = items.filter(e => (!fcat || (isOut(e) && e.cat === fcat)) && (!facc || (e.acc || NONE) === facc)).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
   const days = {};
   shown.forEach(e => { (days[e.date] = days[e.date] || []).push(e); });
   const back = backMap(cur);
-  // a day's total is its net spent; a day with only money in shows that instead
-  const dayTotal = arr => arr.some(e => kindOf(e) !== 'income') ? minus(cur, net(arr)) : `<span class="in">+${money(cur, incomeOf(arr))}</span>`;
+  // a day's total is its net spent; a day without spends shows its money in and invested instead
+  const dayTotal = arr => arr.some(isOut) ? minus(cur, net(arr)) : [incomeOf(arr) ? `<span class="in">+${money(cur, incomeOf(arr))}</span>` : '', investOf(arr) ? `<span class="inv">${money(cur, investOf(arr))}</span>` : ''].filter(Boolean).join(' · ');
   const list = Object.keys(days).map(d => `<div class="day"><div class="dayhead"><span>${dayLabel(d)}</span><span class="num">${dayTotal(days[d])}</span></div><div class="daybox">${
     days[d].map(e => entryRow(cur, e, back)).join('')
   }</div></div>`).join('');
 
   const due = dueItems(cur, month);
   const dueCard = due.length ? `<section class="card"><div class="cardhead"><h3>Due this month</h3>${due.length > 1 ? `<button class="mini" data-act="dueall">Add all (${due.length})</button>` : ''}</div>${
-    due.map(d => { const l = d.last, c = catOf(cur, l); const sub = [kindOf(l) === 'income' ? 'Money in · ' + c.name : c.name, l.acc ? acctName(cur, l.acc) : '', l.rep === 'y' ? 'Yearly' : 'Monthly'].filter(Boolean).map(esc).join(' · ');
+    due.map(d => { const l = d.last, c = catOf(cur, l); const sub = [(KIND_LEAD[kindOf(l)] || '') + c.name, l.acc ? acctName(cur, l.acc) : '', l.rep === 'y' ? 'Yearly' : 'Monthly'].filter(Boolean).map(esc).join(' · ');
       return `<div class="due"><i class="sw" style="background:${c.color}" aria-hidden="true"></i><span class="t"><div>${esc(l.title)}</div><div class="s">${sub}</div></span><button class="mini num" data-act="dueedit" data-id="${esc(d.fixedId)}" aria-label="Change amount for ${esc(l.title)}">${money(cur, l.amt)}</button><button class="mini add" data-act="dueadd" data-id="${esc(d.fixedId)}">Add</button><button class="iconbtn skip" data-act="dueskip" data-id="${esc(d.fixedId)}" aria-label="Skip ${esc(l.title)} this time" title="Skip this time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`; }).join('')
   }</section>` : '';
 
@@ -792,13 +836,14 @@ function renderMonth() {
     <div class="sub">${delta}</div>
     <div class="sub">${items.length} ${items.length === 1 ? 'entry' : 'entries'}</div>
     ${budCard}
-    ${inSplit(cur, inc, sum)}
+    ${inSplit(cur, inc, sum, inv)}
   </section>
   ${dueCard}
   ${owedCard}
   ${catIds.length ? fold('cat', 'By category', catPeek, catRows) : ''}
   ${yRows.length ? fold('year', `Budgets ${year}`, yPeek, yRows.map(r => r.html).join('')) : ''}
   ${inc ? fold('in', 'Money in', `<span class="in num">+${money(cur, inc, {round: true})}</span>`, incRows) : ''}
+  ${inv || T ? fold('inv', 'Invested', invPeek, invRows) : ''}
   ${hasAcc ? fold('acc', 'By account', accPeek, accRows) : ''}
   ${topPlaces.length ? fold('places', 'Top places', placePeek, `<div class="places">${topPlaces.map(p => `<span class="pill">${esc(p.label)} <b class="num">${money(cur, p.v, {round: true})}</b><span class="sub">${p.n}×</span></span>`).join('')}</div>`) : ''}
   ${items.length ? `<div class="listhead"><h3>Entries</h3><span>${fcat ? `<button class="filterchip" data-act="filter" data-cat="${esc(fcat)}">${esc(catInfo(cur, fcat).name)} ✕</button>` : ''} ${facc ? `<button class="filterchip" data-act="facc" data-acc="${esc(facc)}">${esc(acctName(cur, facc))} ✕</button>` : ''}</span></div>${list || '<div class="empty">No entries match this filter.</div>'}`
@@ -807,7 +852,7 @@ function renderMonth() {
 }
 
 // A month panel that folds to one line; open or closed is kept per device in S.ui.folds.
-const FOLD_OPEN = {cat: true, in: false, acc: false, places: false, year: false};
+const FOLD_OPEN = {cat: true, in: false, inv: false, acc: false, places: false, year: false};
 function fold(id, title, peek, body) {
   const open = (S.ui.folds || {})[id] ?? FOLD_OPEN[id];
   return `<details class="card fold" data-fold="${id}"${open ? ' open' : ''}><summary><h3>${title}</h3><span class="peek" aria-hidden="true">${peek}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="foldbody">${body}</div></details>`;
@@ -819,7 +864,8 @@ function entryRow(cur, e, back) {
   const acc = e.acc ? (k === 'income' ? 'into ' : '') + acctName(cur, e.acc) + (e.via && k === 'spend' ? ' · ' + viaName(e.via) : '') : k === 'spend' ? viaName(e.via) : '';
   const rep = e.rep === 'm' ? '↻ Monthly' : e.rep === 'y' ? '↻ Yearly' : '';
   let lead = c.name, amt = money(cur, e.amt), cls = 'a';
-  if (k === 'income') { lead = 'Money in · ' + c.name; amt = '+' + amt; cls = 'a in'; }
+  if (k === 'income') { lead = KIND_LEAD[k] + c.name; amt = '+' + amt; cls = 'a in'; }
+  else if (k === 'invest') { lead = KIND_LEAD[k] + c.name; cls = 'a inv'; }
   else if (k === 'refund') {
     const sp = e.of && S.entries[e.of];
     lead = e.of ? (sp && !sp.deleted ? ((e.title || '').includes(sp.title) ? 'Refund' : `Refund of ${sp.title}`) : 'Refund · original deleted') : 'Refund';
@@ -834,16 +880,18 @@ function entryRow(cur, e, back) {
 function renderYear() {
   const {cur, year} = S.ui;
   const items = live(cur).filter(e => e.date.startsWith(year + '-'));
-  const months = Array(12).fill(0), incs = Array(12).fill(0), has = new Set();
+  const months = Array(12).fill(0), incs = Array(12).fill(0), invs = Array(12).fill(0), has = new Set(), any = new Set();
   const grid = {}, byAcc = S.ui.grid === 'acc';
   items.forEach(e => {
     const m = +e.date.slice(5, 7) - 1;
+    any.add(m);
     if (kindOf(e) === 'income') { incs[m] += e.amt; return; }
+    if (kindOf(e) === 'invest') { invs[m] += e.amt; return; }
     months[m] += signed(e); has.add(m);
     const k = byAcc ? (e.acc || NONE) : e.cat;
     (grid[k] = grid[k] || Array(12).fill(0))[m] += signed(e);
   });
-  const sum = months.reduce((a, b) => a + b, 0), inc = incs.reduce((a, b) => a + b, 0);
+  const sum = months.reduce((a, b) => a + b, 0), inc = incs.reduce((a, b) => a + b, 0), inv = invs.reduce((a, b) => a + b, 0);
   const used = has.size;
   // budgets of the year: months within the overall monthly budget, then the yearly budgets
   const B = S.cats[cur].budget || 0, yRows = yearBudgetRows(cur, year);
@@ -851,7 +899,11 @@ function renderYear() {
   const cm = todayStr().slice(0, 7), mSpent = m => budgetSums(cur, items.filter(e => e.date.startsWith(m))).month;
   const past = MONTHS.map((_, i) => `${year}-${pad(i + 1)}`).filter((m, i) => has.has(i) && (m < cm || (m === cm && mSpent(m) > B)));
   const within = past.filter(m => mSpent(m) <= B).length;
-  const budgets = B || yRows.length ? `<section class="card"><h3>Budgets</h3>${B && past.length ? `<div class="sub" style="margin-bottom:6px">Within the monthly budget of ${money(cur, B, {round: true})} in <b>${within} of ${past.length}</b> ${past.length === 1 ? 'month' : 'months'}</div>` : ''}${yRows.map(r => r.html).join('')}</section>` : '';
+  // investment target: finished months with entries; the running month counts once the target is met
+  const T = S.vcats[cur].target || 0;
+  const tMonths = T ? MONTHS.map((_, i) => i).filter(i => { const m = `${year}-${pad(i + 1)}`; return any.has(i) && (m < cm || (m === cm && invs[i] >= T)); }) : [];
+  const tLine = tMonths.length ? `<div class="sub" style="margin-top:6px">Investment target of ${money(cur, T, {round: true})} met in <b>${tMonths.filter(i => invs[i] >= T).length} of ${tMonths.length}</b> ${tMonths.length === 1 ? 'month' : 'months'}</div>` : '';
+  const budgets = (B && past.length) || yRows.length ? `<section class="card"><h3>Budgets</h3>${B && past.length ? `<div class="sub" style="margin-bottom:6px">Within the monthly budget of ${money(cur, B, {round: true})} in <b>${within} of ${past.length}</b> ${past.length === 1 ? 'month' : 'months'}</div>` : ''}${yRows.map(r => r.html).join('')}</section>` : '';
   const order = (byAcc ? accts(cur) : cats(cur)).map(c => c.id);
   const catIds = Object.keys(grid).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const cellMax = Math.max(1, ...catIds.flatMap(id => grid[id]));
@@ -864,8 +916,9 @@ function renderYear() {
   <section class="card">
     <div class="label">Spent in ${year}</div>
     <div class="big num">${minus(cur, sum, {round: true})}</div>
-    <div class="sub">${used ? `Average ${minus(cur, sum / used, {round: true})} per month across ${used} month${used > 1 ? 's' : ''} with spends` : inc ? 'No spends recorded this year' : 'Nothing recorded this year'}</div>
-    ${inSplit(cur, inc, sum)}
+    <div class="sub">${used ? `Average ${minus(cur, sum / used, {round: true})} per month across ${used} month${used > 1 ? 's' : ''} with spends` : inc || inv ? 'No spends recorded this year' : 'Nothing recorded this year'}</div>
+    ${inSplit(cur, inc, sum, inv)}
+    ${tLine}
   </section>
   ${budgets}
   ${used || inc ? `<section class="card"><h3>Monthly total</h3><div class="chart" id="yChart"></div><div class="caption">${inc ? 'Bars: spent. Green line: money in. ' : ''}Tap a month to open it.</div></section>
@@ -981,7 +1034,7 @@ function dueItems(cur, month) {
 }
 function addDue(d) {
   const l = d.last, now = Date.now();
-  S.entries[d.fixedId] = {id: d.fixedId, cur: l.cur, date: d.date, amt: l.amt, title: l.title, cat: l.cat, acc: l.acc || '', via: l.via || '', rep: l.rep, series: l.series, place: l.place || '', note: '', created: now, updated: now, ...(l.kind === 'income' ? {kind: 'income'} : {})};
+  S.entries[d.fixedId] = {id: d.fixedId, cur: l.cur, date: d.date, amt: l.amt, title: l.title, cat: l.cat, acc: l.acc || '', via: l.via || '', rep: l.rep, series: l.series, place: l.place || '', note: '', created: now, updated: now, ...(l.kind === 'income' || l.kind === 'invest' ? {kind: l.kind} : {})};
   markDirty(d.fixedId);
 }
 function dueAction(a, id) {
@@ -1066,8 +1119,9 @@ function shortDate(d) { const [y, m, dd] = d.split('-').map(Number); return new 
 // Category chips of the side: spend categories, or Refund plus the income categories.
 function fillCats(cur, keep) {
   const list = side === 'in' ? [{id: REFUND, name: 'Refund', color: 'var(--accent)'}, ...icats(cur).map(c => ({id: c.id, name: c.name, color: 'var(--ok)'}))]
+    : side === 'inv' ? vcats(cur).map(c => ({id: c.id, name: c.name, color: 'var(--inv)'}))
     : cats(cur).map(c => ({id: c.id, name: c.name, color: catColor(c)}));
-  if (keep && !list.some(c => c.id === keep)) list.push(side === 'in' ? {id: keep, name: icatName(cur, keep), color: 'var(--ok)'} : {id: keep, name: catInfo(cur, keep).name, color: catColor(catInfo(cur, keep))});
+  if (keep && !list.some(c => c.id === keep)) list.push(side === 'in' ? {id: keep, name: icatName(cur, keep), color: 'var(--ok)'} : side === 'inv' ? {id: keep, name: vcatName(cur, keep), color: 'var(--inv)'} : {id: keep, name: catInfo(cur, keep).name, color: catColor(catInfo(cur, keep))});
   F.cats.innerHTML = list.map(c => `<input type="radio" name="cat" id="fc_${esc(c.id)}" value="${esc(c.id)}"><label for="fc_${esc(c.id)}"><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</label>`).join('');
 }
 // "Refund of": the tab's spends of the last 13 months, newest first, plus the linked one.
@@ -1080,26 +1134,30 @@ function fillOf(cur, keep) {
 }
 // What shows for the side and the chosen type.
 function sideUI() {
-  const cur = sheetCur(), isIn = side === 'in', refund = isIn && selectedCat() === REFUND, link = refund && F.of.value && S.entries[F.of.value];
+  const cur = sheetCur(), isIn = side === 'in', isInv = side === 'inv', refund = isIn && selectedCat() === REFUND, link = refund && F.of.value && S.entries[F.of.value];
   $$('#fKind button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === side));
   $('#fKind').hidden = !!editing || !!prefill;
-  const kindName = editing ? {spend: 'spend', refund: 'refund', income: 'money in'}[kindOf(editing)] : null;
-  $('#entryTitle').textContent = editing ? `Edit ${kindName}` : `Add ${isIn ? 'money in' : 'spend'} · ${CURS[cur].sym} ${cur}`;
-  $('#catLbl').textContent = isIn ? 'Type' : 'Category';
+  const kindName = editing ? {spend: 'spend', refund: 'refund', income: 'money in', invest: 'investment'}[kindOf(editing)] : null;
+  $('#entryTitle').textContent = editing ? `Edit ${kindName}` : `Add ${isIn ? 'money in' : isInv ? 'investment' : 'spend'} · ${CURS[cur].sym} ${cur}`;
+  $('#catLbl').textContent = isIn || isInv ? 'Type' : 'Category';
   $('#accName').textContent = isIn ? 'Paid into' : 'Paid from';
-  $('#fViaBox').hidden = isIn; $('#fBackBox').hidden = isIn; $('#fRepBox').hidden = refund;
+  $('#fViaBox').hidden = side !== 'out'; $('#fBackBox').hidden = side !== 'out'; $('#fRepBox').hidden = refund;
   $('#fOfBox').hidden = !refund; $('#fRcatBox').hidden = !refund || !!link;
   $('#fRefund').hidden = !editing || kindOf(editing) !== 'spend';
-  F.title.placeholder = isIn ? (refund ? 'Ticket refund, returned shoes…' : 'Salary, interest, gift…') : 'Coffee, cab, rent…';
+  F.title.placeholder = isIn ? (refund ? 'Ticket refund, returned shoes…' : 'Salary, interest, gift…') : isInv ? 'SIP, ETF savings plan, PPF…' : 'Coffee, cab, rent…';
+  F.place.placeholder = isInv ? 'Broker, bank, fund house…' : 'CCD, REWE, Uber…';
   if (link) {
     const got = backMap(cur, editing && editing.id)[link.id] || 0;
     $('#fOfInfo').textContent = `Takes money off ${catInfo(cur, link.cat).name}. Refunded so far: ${money(cur, got)} of ${money(cur, link.amt)}.`;
   } else $('#fOfInfo').textContent = refund ? 'Link it to the spend, or pick the category below.' : '';
 }
+// last account used on the open side, per tab
+const LAST_ACC = {out: 'lastAcc', in: 'lastAccIn', inv: 'lastAccInv'};
+const lastAccOf = cur => (S.ui[LAST_ACC[side]] || {})[cur];
 function setSide(sd) {
   side = sd; const cur = sheetCur();
   fillCats(cur); catTouched = false; accTouched = viaTouched = false;
-  pick(F.accs, side === 'in' ? (S.ui.lastAccIn || {})[cur] : (S.ui.lastAcc || {})[cur]);
+  pick(F.accs, lastAccOf(cur));
   fillDatalists(cur); autoCat(); autoAcc(); sideUI();
 }
 // opt: {side: 'in', of: <spend id>} opens a refund for that spend (from its sheet or the Money due back card).
@@ -1118,7 +1176,7 @@ function openEntry(entry, keepDate, pre, opt = {}) {
   F.accs.innerHTML = al.map(a => `<input type="radio" name="acc" id="fa_${esc(a.id)}" value="${esc(a.id)}"><label for="fa_${esc(a.id)}">${esc(a.name)}</label>`).join('');
   F.via.innerHTML = METHODS.map(([id, name]) => `<input type="radio" name="via" id="fv_${id}" value="${id}"><label for="fv_${id}">${name}</label>`).join('');
   accTouched = viaTouched = !!entry;
-  pick(F.accs, entry ? entry.acc : ofSp ? ofSp.acc : side === 'in' ? (S.ui.lastAccIn || {})[cur] : (S.ui.lastAcc || {})[cur]);
+  pick(F.accs, entry ? entry.acc : ofSp ? ofSp.acc : lastAccOf(cur));
   pick(F.via, entry ? entry.via : (S.ui.lastVia || {})[cur]);
   F.rep.innerHTML = REPEATS.map(([id, name]) => `<input type="radio" name="rep" id="fr_${id}" value="${id}"><label for="fr_${id}">${name}</label>`).join('');
   pick(F.rep, (entry && entry.rep) || 'off');
@@ -1175,7 +1233,7 @@ function saveEntry(again) {
   const amt = parseAmount(F.amount.value);
   if (!isFinite(amt) || amt <= 0) { F.err.textContent = 'Enter an amount, e.g. 50 or 12.50'; F.amount.focus(); return; }
   let cat = selectedCat() || suggestCat(cur, F.title.value, F.place.value, side);
-  if (!cat) { F.err.textContent = side === 'in' ? 'Pick a type: Refund or an income category.' : 'Pick a category.'; return; }
+  if (!cat) { F.err.textContent = side === 'in' ? 'Pick a type: Refund or an income category.' : side === 'inv' ? 'Pick a type.' : 'Pick a category.'; return; }
   const refund = side === 'in' && cat === REFUND;
   const sp = refund && F.of.value ? S.entries[F.of.value] : null;
   if (refund) {
@@ -1186,16 +1244,16 @@ function saveEntry(again) {
   const got = sp ? backMap(cur, editing && editing.id)[sp.id] || 0 : 0;
   if (sp && got + amt > sp.amt && !confirm(`Refunds for “${sp.title}” would come to ${money(cur, got + amt)}, more than the spend (${money(cur, sp.amt)}). Save anyway?`)) return;
   const now = Date.now();
-  const title = F.title.value.trim() || F.place.value.trim() || (refund ? (sp ? `Refund · ${sp.title}` : 'Refund') : side === 'in' ? icatName(cur, cat) : catInfo(cur, cat).name);
+  const title = F.title.value.trim() || F.place.value.trim() || (refund ? (sp ? `Refund · ${sp.title}` : 'Refund') : side === 'in' ? icatName(cur, cat) : side === 'inv' ? vcatName(cur, cat) : catInfo(cur, cat).name);
   const e = editing ? {...editing} : prefill ? {id: prefill.fixedId, cur, created: now, series: prefill.last.series} : {id: uid(), cur, created: now};
-  const acc = picked(F.accs), via = side === 'in' ? '' : picked(F.via), r = picked(F.rep), repv = !refund && (r === 'm' || r === 'y') ? r : '';
+  const acc = picked(F.accs), via = side === 'out' ? picked(F.via) : '', r = picked(F.rep), repv = !refund && (r === 'm' || r === 'y') ? r : '';
   if (repv && !e.series) e.series = uid();
   Object.assign(e, {date: F.date.value, amt, title, cat, acc, via, rep: repv, place: F.place.value.trim(), note: F.note.value.trim(), updated: now});
-  if (side === 'in') e.kind = refund ? 'refund' : 'income'; else delete e.kind;
+  if (side === 'in') e.kind = refund ? 'refund' : 'income'; else if (side === 'inv') e.kind = 'invest'; else delete e.kind;
   if (sp) e.of = sp.id; else delete e.of;
   if (side === 'out' && F.back.getAttribute('aria-pressed') === 'true') e.back = true; else delete e.back;
-  if (side === 'in') S.ui.lastAccIn = {...(S.ui.lastAccIn || {}), [cur]: acc};
-  else { S.ui.lastAcc = {...(S.ui.lastAcc || {}), [cur]: acc}; S.ui.lastVia = {...(S.ui.lastVia || {}), [cur]: via}; }
+  S.ui[LAST_ACC[side]] = {...(S.ui[LAST_ACC[side]] || {}), [cur]: acc};
+  if (side === 'out') S.ui.lastVia = {...(S.ui.lastVia || {}), [cur]: via};
   delete e.deleted;
   const budBefore = budgetStatus(cur, e.date);
   S.entries[e.id] = e; markDirty(e.id);
@@ -1326,7 +1384,7 @@ $('#passForm').addEventListener('submit', async e => {
 /* ---------- sync & merge ---------- */
 const FILE_RE = /^spends-.+\.(json|txt)$/i;
 const fileName = (ext = 'json') => `spends-${slug(S.device)}.${ext}`;
-function exportData() { return {app: 'spends', schema: 1, version: APP_VERSION, device: S.device, exported: Date.now(), entries: Object.values(S.entries), cats: S.cats, accts: S.accts, icats: S.icats}; }
+function exportData() { return {app: 'spends', schema: 1, version: APP_VERSION, device: S.device, exported: Date.now(), entries: Object.values(S.entries), cats: S.cats, accts: S.accts, icats: S.icats, vcats: S.vcats}; }
 function mergeData(d) {
   if (!d || d.app !== 'spends' || !Array.isArray(d.entries)) throw new Error('Not a Spends file');
   let added = 0, updated = 0;
@@ -1345,6 +1403,8 @@ function mergeData(d) {
     if (a && Array.isArray(a.list) && (a.updated || 0) > (S.accts[cur].updated || 0)) S.accts[cur] = a;
     const ic = d.icats && d.icats[cur];
     if (ic && Array.isArray(ic.list) && (ic.updated || 0) > (S.icats[cur].updated || 0)) S.icats[cur] = ic;
+    const vc = d.vcats && d.vcats[cur];
+    if (vc && Array.isArray(vc.list) && (vc.updated || 0) > (S.vcats[cur].updated || 0)) S.vcats[cur] = vc;
   }
   return {added, updated};
 }
@@ -1558,8 +1618,8 @@ let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 async function openSettings() {
   const cur = S.ui.cur; const body = $('#setBody');
-  const counts = {}, icounts = {};
-  live(cur).forEach(e => { const m = kindOf(e) === 'income' ? icounts : counts; m[e.cat] = (m[e.cat] || 0) + 1; });
+  const counts = {}, icounts = {}, vcounts = {};
+  live(cur).forEach(e => { const m = {income: icounts, invest: vcounts}[kindOf(e)] || counts; m[e.cat] = (m[e.cat] || 0) + 1; });
   const persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false;
   const lockRow = lockOn() || await lockAvail();
   body.innerHTML = `
@@ -1588,6 +1648,11 @@ async function openSettings() {
     <div id="sIcats">${icats(cur).map((c, i) => `<div class="catedit"><i class="sw" style="background:var(--ok)"></i><input class="inp" data-i="${i}" value="${esc(c.name)}" aria-label="Money in category name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(c.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
     <div class="row2" style="margin-top:6px"><input class="inp" id="sNewIcat" placeholder="New money in category" autocomplete="off"><button class="btn" id="sAddIcat">Add</button></div>
     <div class="hint">Types of income under Money in. Refund is always there: it takes money off a spend category instead.</div>
+    <div class="section">Invested · ${CURS[cur].sym} ${cur} tab</div>
+    <div class="budedit"><span class="nm">Monthly target</span><input class="inp num" id="sVtarget" inputmode="decimal" autocomplete="off" value="${budStr(S.vcats[cur].target)}" placeholder="None" aria-label="Monthly investment target"><span class="mini" style="visibility:hidden" aria-hidden="true">/ month</span></div>
+    <div id="sVcats">${vcats(cur).map((c, i) => `<div class="catedit"><i class="sw" style="background:var(--inv)"></i><input class="inp" data-i="${i}" value="${esc(c.name)}" aria-label="Investment type name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(c.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
+    <div class="row2" style="margin-top:6px"><input class="inp" id="sNewVcat" placeholder="New investment type" autocomplete="off"><button class="btn" id="sAddVcat">Add</button></div>
+    <div class="hint">Money put into SIPs, savings plans or deposits. It is not counted as spent and not in budgets; Net takes it off. Empty target = none.</div>
     <div class="section">Sync passphrase</div>
     <div class="kv"><span>Passphrase</span><span>${crypt ? 'set on this device' : 'not set'}</span></div>
     <div class="tools"><button class="btn" id="sPass">${crypt ? 'Change passphrase' : 'Set passphrase'}</button>${crypt ? '<button class="btn" id="sForget">Forget on this device</button>' : ''}</div>
@@ -1606,7 +1671,9 @@ async function openSettings() {
   $('#sTheme', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.theme = b.dataset.t; applyTheme(); save(); $$('#sTheme button', body).forEach(x => x.setAttribute('aria-selected', x === b)); });
   bindLockSettings(body);
   const inst = $('#sInstall', body); if (inst) inst.onclick = async () => { installEvt.prompt(); installEvt = null; inst.remove(); };
-  const touchCats = () => { S.cats[cur].updated = Date.now(); markDirty('cats:' + cur); learnCache = null; save(); render(); };
+  // a list was changed: newer `updated` so it wins the merge, dirty for sync
+  const touch = key => () => { S[key][cur].updated = Date.now(); markDirty(key + ':' + cur); learnCache = null; save(); render(); };
+  const touchCats = touch('cats');
   $$('#sCats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = cats(cur)[+inp.dataset.i].name; return; } cats(cur)[+inp.dataset.i].name = v; touchCats(); openSettings(); }));
   $$('#sCats [data-del]', body).forEach(b => b.addEventListener('click', () => {
     const c = cats(cur)[+b.dataset.del];
@@ -1622,11 +1689,11 @@ async function openSettings() {
     cats(cur).push({id, name, slot}); touchCats(); openSettings();
   });
   // budgets: empty clears, a wrong amount puts the old value back
-  const setBud = (inp, obj, key) => {
+  const setBud = (inp, obj, key, touch = touchCats) => {
     const raw = inp.value.trim(), v = raw ? parseAmount(raw) : 0;
     if (raw && (!isFinite(v) || v <= 0)) { inp.value = budStr(obj[key]); toast('Enter an amount, e.g. 400'); return; }
     if (v) obj[key] = v; else delete obj[key];
-    inp.value = budStr(obj[key]); touchCats();
+    inp.value = budStr(obj[key]); touch();
   };
   $$('#sBuds [data-bk]', body).forEach(inp => inp.addEventListener('change', () => setBud(inp, S.cats[cur], inp.dataset.bk)));
   $$('#sBuds [data-b]', body).forEach(inp => inp.addEventListener('change', () => setBud(inp, cats(cur)[+inp.dataset.b], 'budget')));
@@ -1649,7 +1716,7 @@ async function openSettings() {
     let id = slug(name); while (accts(cur).some(a => a.id === id)) id += '-2';
     accts(cur).push({id, name}); touchAccs(); openSettings();
   });
-  const touchIcats = () => { S.icats[cur].updated = Date.now(); markDirty('icats:' + cur); learnCache = null; save(); render(); };
+  const touchIcats = touch('icats');
   $$('#sIcats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = icats(cur)[+inp.dataset.i].name; return; } icats(cur)[+inp.dataset.i].name = v; touchIcats(); }));
   $$('#sIcats [data-del]', body).forEach(b => b.addEventListener('click', () => {
     const c = icats(cur)[+b.dataset.del];
@@ -1661,6 +1728,20 @@ async function openSettings() {
     const name = $('#sNewIcat', body).value.trim(); if (!name) return;
     let id = slug(name); while (id === slug(REFUND) || icats(cur).some(c => c.id === id)) id += '-2';
     icats(cur).push({id, name}); touchIcats(); openSettings();
+  });
+  const touchVcats = touch('vcats');
+  $('#sVtarget', body).addEventListener('change', e => setBud(e.target, S.vcats[cur], 'target', touchVcats));
+  $$('#sVcats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = vcats(cur)[+inp.dataset.i].name; return; } vcats(cur)[+inp.dataset.i].name = v; touchVcats(); }));
+  $$('#sVcats [data-del]', body).forEach(b => b.addEventListener('click', () => {
+    const c = vcats(cur)[+b.dataset.del];
+    if (vcounts[c.id]) { toast(`“${c.name}” is used by ${vcounts[c.id]} entries. Rename it instead.`); return; }
+    if (!confirm(`Remove investment type “${c.name}”?`)) return;
+    S.vcats[cur].list = vcats(cur).filter(x => x !== c); touchVcats(); openSettings();
+  }));
+  $('#sAddVcat', body).addEventListener('click', () => {
+    const name = $('#sNewVcat', body).value.trim(); if (!name) return;
+    let id = slug(name); while (vcats(cur).some(c => c.id === id)) id += '-2';
+    vcats(cur).push({id, name}); touchVcats(); openSettings();
   });
   $('#sExport', body).addEventListener('click', () => { const d = new Date(); download(new File([JSON.stringify(exportData(), null, 1)], `spends-backup-${slug(S.device)}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`, {type: 'application/json'})); });
   $('#sImport', body).addEventListener('click', () => { pullTarget = $('#sRes', body); $('#fileIn').click(); });
@@ -1870,7 +1951,7 @@ function askPersist() { if (persistAsked || !navigator.storage || !navigator.sto
     const saved = await store.get('state');
     if (saved && saved.schema === 1) {
       const f = freshState();
-      S = {...f, ...saved, ui: {...f.ui, ...(saved.ui || {})}, cats: {...f.cats, ...(saved.cats || {})}, accts: {...f.accts, ...(saved.accts || {})}, icats: {...f.icats, ...(saved.icats || {})}, dirty: saved.dirty || {}};
+      S = {...f, ...saved, ui: {...f.ui, ...(saved.ui || {})}, cats: {...f.cats, ...(saved.cats || {})}, accts: {...f.accts, ...(saved.accts || {})}, icats: {...f.icats, ...(saved.icats || {})}, vcats: {...f.vcats, ...(saved.vcats || {})}, dirty: saved.dirty || {}};
     }
   } catch (e) { console.error(e); }
   applyTheme(); lockBoot();   // locks before the first render, in the chosen theme; the prompt runs while the boot goes on
