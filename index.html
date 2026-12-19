@@ -202,6 +202,17 @@ details.fold:not([open]){padding-block:10px}
 .stack{display:flex;flex:none;width:72px;height:8px;border-radius:4px;overflow:hidden;background:var(--track)}
 .stack i{display:block;height:100%}
 @media (prefers-reduced-motion:reduce){details.fold::details-content,details.fold .chev,details.fold .peek{transition:none}}
+/* budgets: a bar that fills toward the budget, with a tick for how far the month or year is */
+.bud{grid-column:1/-1;position:relative;display:block;height:8px;background:var(--track);border-radius:4px}
+.bud>span{display:block;height:100%;border-radius:4px}
+.bud>i{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--ink2);border-radius:1px}
+.budline{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);margin:12px 0 6px}
+.budline b{color:var(--ink);font-weight:650}
+.over,.budline b.over{color:var(--danger);font-weight:650}
+.budedit{display:flex;align-items:center;gap:8px;margin:6px 0}
+.budedit .nm{flex:1;display:flex;align-items:center;gap:8px;min-width:0;font-weight:550}
+.budedit .inp{width:104px;flex:none;min-height:40px;padding:7px 10px;text-align:right}
+.budedit .mini{flex:none;min-width:76px}
 /* money in: refunds and income */
 .in{color:var(--ok)}
 .seg.kind{display:flex;margin:4px 0 2px}
@@ -381,7 +392,7 @@ details.fold:not([open]){padding-block:10px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.6';
+const APP_VERSION = '1.7';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -424,6 +435,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 // Sync and import messages are HTML (escaped names, <b>); a toast shows their plain text.
 const plain = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
 const slug = s => (String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'device');
+const daysIn = month => { const [y, m] = month.split('-').map(Number); return new Date(y, m, 0).getDate(); };
 function shiftMonth(m, d) { let [y, mo] = m.split('-').map(Number); mo += d; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return `${y}-${pad(mo)}`; }
 function monthName(m, withYear = true) { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('en-GB', withYear ? {month: 'long', year: 'numeric'} : {month: 'long'}); }
 function dayLabel(d) {
@@ -523,6 +535,71 @@ function catOf(cur, e) { if (kindOf(e) === 'income') return {name: icatName(cur,
 function backMap(cur, skip) { const m = {}; live(cur).forEach(e => { if (e.kind === 'refund' && e.of && e.id !== skip) m[e.of] = (m[e.of] || 0) + e.amt; }); return m; }
 // money() with a real minus sign for amounts below zero (refunds bigger than spends)
 const minus = (cur, v, opts) => (v < 0 ? '−' : '') + money(cur, Math.abs(v), opts);
+const budStr = v => v > 0 ? String(v / 100) : '';
+// Budgets (since 1.7) live on the category list, so they sync with it: c.budget and c.per ('y' =
+// yearly) per category, S.cats[cur].budget (overall monthly) and .ybudget (Yearly bills).
+// A yearly repeat (and a refund of one) counts only for Yearly bills.
+const isYearlyBill = e => e.rep === 'y' || (e.kind === 'refund' && !!e.of && (S.entries[e.of] || {}).rep === 'y');
+// yearly only while the category has a budget: '/ year' without an amount, or a cleared amount, counts monthly
+const perOf = (cur, id) => { const c = cats(cur).find(x => x.id === id); return c && c.budget > 0 && c.per === 'y' ? 'y' : 'm'; };
+// Spent per budget scope: month = overall monthly budget, cat = per category without yearly bills, bills = Yearly bills.
+function budgetSums(cur, arr) {
+  const r = {month: 0, cat: {}, bills: 0};
+  arr.forEach(e => {
+    if (kindOf(e) === 'income') return;
+    const v = signed(e);
+    if (isYearlyBill(e)) { r.bills += v; return; }
+    r.cat[e.cat] = (r.cat[e.cat] || 0) + v;
+    if (perOf(cur, e.cat) !== 'y') r.month += v;
+  });
+  return r;
+}
+// Every budget of a tab with what is spent against it, for the month and year of a date.
+function budgetStatus(cur, date) {
+  const L = live(cur), ms = budgetSums(cur, L.filter(e => e.date.startsWith(date.slice(0, 7)))), ys = budgetSums(cur, L.filter(e => e.date.startsWith(date.slice(0, 4))));
+  const out = {}, C = S.cats[cur];   // categories first, so a save that crosses two names the category
+  cats(cur).forEach(c => { if (c.budget > 0) out[c.id] = {name: c.name, spent: (c.per === 'y' ? ys : ms).cat[c.id] || 0, budget: c.budget}; });
+  if (C.budget > 0) out._month = {name: 'Monthly', spent: ms.month, budget: C.budget};
+  if (C.ybudget > 0) out._bills = {name: 'Yearly bills', spent: ys.bills, budget: C.ybudget};
+  return out;
+}
+// The first budget that a change took over, as toast text ('' when none): before = budgetStatus() ahead of the change.
+function crossedBudget(cur, date, before) {
+  const after = budgetStatus(cur, date);
+  const [, b] = Object.entries(after).find(([k, x]) => x.spent > x.budget && !(before[k] && before[k].spent > before[k].budget)) || [];
+  return b ? ` · ${b.name} over budget: ${money(cur, b.spent)} of ${money(cur, b.budget)}` : '';
+}
+// Fill toward the budget in the given colour, orange from 90 %, red over; mark = how far the period is (0–1).
+function budBar(spent, budget, color, mark) {
+  const f = budget > 0 ? spent / budget : 0;
+  const col = f > 1 ? 'var(--danger)' : f >= 0.9 ? 'var(--warnink)' : color;
+  return `<span class="bud" aria-hidden="true"><span style="width:${Math.min(100, Math.max(0, f * 100)).toFixed(1)}%;background:${col}"></span>${mark != null ? `<i style="left:${(mark * 100).toFixed(1)}%"></i>` : ''}</span>`;
+}
+const budLeft = (cur, spent, budget) => spent > budget ? `<b class="over">${money(cur, spent - budget, {round: true})} over</b>` : `${money(cur, budget - spent, {round: true})} left`;
+// How far a month or a year has gone, 0–1 (1 for past, 0 for future).
+function monthDone(month) {
+  const t = todayStr(), cm = t.slice(0, 7);
+  if (month !== cm) return month < cm ? 1 : 0;
+  return +t.slice(8, 10) / daysIn(month);
+}
+function yearDone(year) {
+  const y = new Date().getFullYear();
+  if (year !== y) return year < y ? 1 : 0;
+  const start = new Date(y, 0, 1);
+  return (Date.now() - start) / (new Date(y + 1, 0, 1) - start);
+}
+// Rows of the yearly budgets: yearly categories, then Yearly bills.
+function yearBudgetRows(cur, year) {
+  const ys = budgetSums(cur, live(cur).filter(e => e.date.startsWith(year + '-'))), done = yearDone(year);
+  const rows = cats(cur).filter(c => c.budget > 0 && c.per === 'y').map(c => ({name: c.name, color: catColor(c), spent: ys.cat[c.id] || 0, budget: c.budget}));
+  if (S.cats[cur].ybudget > 0) rows.push({name: 'Yearly bills', color: 'var(--c0)', spent: ys.bills, budget: S.cats[cur].ybudget});
+  return rows.map(r => ({...r, html: `<div class="catrow static">
+      <span class="nm"><i class="sw" style="background:${r.color}"></i>${esc(r.name)}</span>
+      <span class="amt">${minus(cur, r.spent, {round: true})}<small>of ${money(cur, r.budget, {round: true})}</small></span>
+      ${budBar(r.spent, r.budget, r.color, done)}
+    </div>`}));
+}
+
 // Money in and Net line of the month and year cards
 const inSplit = (cur, inc, spent) => inc ? `<div class="split num"><span>Money in<b class="in">+${money(cur, inc, {round: true})}</b></span><span>Net<b>${inc - spent < 0 ? '−' : '+'}${money(cur, Math.abs(inc - spent), {round: true})}</b></span></div>` : '';
 function cats(cur) { return S.cats[cur].list; }
@@ -610,9 +687,13 @@ function renderMonth() {
     delta = `${arrow} ${Math.abs(pct)}% vs ${monthName(prev, false)} (${money(cur, psum, {round: true})})`;
   } else delta = `Nothing recorded for ${monthName(prev, false)}`;
 
-  // per category
+  // per category; a category with a monthly budget shows even before its first spend of the month
   const byCat = {};
   outItems.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + signed(e); });
+  cats(cur).forEach(c => { if (c.budget > 0 && c.per !== 'y' && !(c.id in byCat)) byCat[c.id] = 0; });
+  const year = month.slice(0, 4), mDone = monthDone(month), yDone = yearDone(+year);
+  const bs = budgetSums(cur, items), ys = budgetSums(cur, all.filter(e => e.date.startsWith(year + '-')));
+  let overN = 0;
   const catIds = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
   const max = Math.max(1, ...Object.values(byCat));
   // a category at or below zero (refunds bigger than its spends) shows its amount, no % and no bar;
@@ -623,12 +704,28 @@ function renderMonth() {
   const barOf = (v, top, color) => v > 0 ? `<span class="bar" aria-hidden="true"><span style="width:${Math.max(2, v / top * 100)}%;background:${color}"></span></span>` : '';
   const catRows = catIds.map(id => {
     const c = catInfo(cur, id), v = byCat[id];
+    let note = pctOf(v, catPos), bar = barOf(v, max, catColor(c));
+    if (c.budget > 0) {
+      // budget rows: the bar fills toward the budget; yearly repeats don't count, a yearly budget shows the year
+      const y = c.per === 'y', bv = (y ? ys : bs).cat[id] || 0;
+      if (bv > c.budget) overN++;
+      note = `<small>${y ? `year ${minus(cur, bv, {round: true})} ` : bv !== v ? `${minus(cur, bv, {round: true})} ` : ''}of ${money(cur, c.budget, {round: true})}</small>`;
+      bar = budBar(bv, c.budget, catColor(c), y ? yDone : mDone);
+    }
     return `<button class="catrow" data-act="filter" data-cat="${esc(id)}" aria-pressed="${fcat === id}">
       <span class="nm"><i class="sw" style="background:${catColor(c)}"></i>${esc(c.name)}</span>
-      <span class="amt">${minus(cur, v, {round: true})}${pctOf(v, catPos)}</span>
-      ${barOf(v, max, catColor(c))}
+      <span class="amt">${minus(cur, v, {round: true})}${note}</span>
+      ${bar}
     </button>`;
   }).join('');
+  // overall monthly budget on the Spent card; yearly budgets in their own panel
+  const B = S.cats[cur].budget || 0;
+  const togo = month === todayStr().slice(0, 7) ? daysIn(month) - +todayStr().slice(8, 10) : 0;
+  const budCard = B ? `<div class="budline num"><span>Budget: <b>${minus(cur, bs.month, {round: true})}</b> of ${money(cur, B, {round: true})}</span><span>${budLeft(cur, bs.month, B)}</span></div>${budBar(bs.month, B, 'var(--accent)', mDone)}
+    <div class="sub" style="margin-top:6px">${[togo ? `${togo} ${togo === 1 ? 'day' : 'days'} to go` : '', bs.month !== sum ? 'Yearly bills and yearly budgets not counted' : ''].filter(Boolean).join(' · ')}</div>` : '';
+  const yRows = yearBudgetRows(cur, +year);
+  const yOver = yRows.filter(r => r.spent > r.budget).length;
+  const yPeek = yOver ? `<span class="over">${yOver} over budget</span>` : `<span>${yRows.slice(0, 2).map(r => `${esc(r.name)} ${Math.round(Math.max(0, r.spent) / r.budget * 100)}%`).join(' · ')}</span>`;
   // money in by income category
   const byInc = {};
   items.forEach(e => { if (kindOf(e) === 'income') byInc[e.cat] = (byInc[e.cat] || 0) + e.amt; });
@@ -680,7 +777,8 @@ function renderMonth() {
 
   // peeks: what a closed panel still shows
   const posCats = catIds.filter(id => byCat[id] > 0);
-  const catPeek = posCats.length ? `<span class="stack" aria-hidden="true">${posCats.map(id => `<i style="width:${byCat[id] / catPos * 100}%;background:${catColor(catInfo(cur, id))}"></i>`).join('')}</span><span>${esc(catInfo(cur, posCats[0]).name)}</span>` : `<span>${catIds.length} ${catIds.length === 1 ? 'category' : 'categories'}</span>`;
+  const catPeek = (posCats.length ? `<span class="stack" aria-hidden="true">${posCats.map(id => `<i style="width:${byCat[id] / catPos * 100}%;background:${catColor(catInfo(cur, id))}"></i>`).join('')}</span>` : '')
+    + (overN ? `<span class="over">${overN} over budget</span>` : posCats.length ? `<span>${esc(catInfo(cur, posCats[0]).name)}</span>` : `<span>${catIds.length} ${catIds.length === 1 ? 'category' : 'categories'}</span>`);
   const topAcc = Object.keys(byAcc).filter(k => k !== NONE).sort((a, b) => byAcc[b] - byAcc[a])[0];
   const accPeek = topAcc ? `<span>${esc(acctName(cur, topAcc))} ${minus(cur, byAcc[topAcc], {round: true})}</span>` : '';
   const placePeek = `<span>${topPlaces.slice(0, 2).map(p => esc(p.label)).join(', ')}${topPlaces.length > 2 ? ` +${topPlaces.length - 2}` : ''}</span>`;
@@ -693,11 +791,13 @@ function renderMonth() {
     ${refunded ? `<div class="sub">after ${money(cur, refunded)} in refunds</div>` : ''}
     <div class="sub">${delta}</div>
     <div class="sub">${items.length} ${items.length === 1 ? 'entry' : 'entries'}</div>
+    ${budCard}
     ${inSplit(cur, inc, sum)}
   </section>
   ${dueCard}
   ${owedCard}
-  ${outItems.length ? fold('cat', 'By category', catPeek, catRows) : ''}
+  ${catIds.length ? fold('cat', 'By category', catPeek, catRows) : ''}
+  ${yRows.length ? fold('year', `Budgets ${year}`, yPeek, yRows.map(r => r.html).join('')) : ''}
   ${inc ? fold('in', 'Money in', `<span class="in num">+${money(cur, inc, {round: true})}</span>`, incRows) : ''}
   ${hasAcc ? fold('acc', 'By account', accPeek, accRows) : ''}
   ${topPlaces.length ? fold('places', 'Top places', placePeek, `<div class="places">${topPlaces.map(p => `<span class="pill">${esc(p.label)} <b class="num">${money(cur, p.v, {round: true})}</b><span class="sub">${p.n}×</span></span>`).join('')}</div>`) : ''}
@@ -707,7 +807,7 @@ function renderMonth() {
 }
 
 // A month panel that folds to one line; open or closed is kept per device in S.ui.folds.
-const FOLD_OPEN = {cat: true, in: false, acc: false, places: false};
+const FOLD_OPEN = {cat: true, in: false, acc: false, places: false, year: false};
 function fold(id, title, peek, body) {
   const open = (S.ui.folds || {})[id] ?? FOLD_OPEN[id];
   return `<details class="card fold" data-fold="${id}"${open ? ' open' : ''}><summary><h3>${title}</h3><span class="peek" aria-hidden="true">${peek}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="foldbody">${body}</div></details>`;
@@ -745,6 +845,13 @@ function renderYear() {
   });
   const sum = months.reduce((a, b) => a + b, 0), inc = incs.reduce((a, b) => a + b, 0);
   const used = has.size;
+  // budgets of the year: months within the overall monthly budget, then the yearly budgets
+  const B = S.cats[cur].budget || 0, yRows = yearBudgetRows(cur, year);
+  // finished months with spends; the running month counts only once it is over budget
+  const cm = todayStr().slice(0, 7), mSpent = m => budgetSums(cur, items.filter(e => e.date.startsWith(m))).month;
+  const past = MONTHS.map((_, i) => `${year}-${pad(i + 1)}`).filter((m, i) => has.has(i) && (m < cm || (m === cm && mSpent(m) > B)));
+  const within = past.filter(m => mSpent(m) <= B).length;
+  const budgets = B || yRows.length ? `<section class="card"><h3>Budgets</h3>${B && past.length ? `<div class="sub" style="margin-bottom:6px">Within the monthly budget of ${money(cur, B, {round: true})} in <b>${within} of ${past.length}</b> ${past.length === 1 ? 'month' : 'months'}</div>` : ''}${yRows.map(r => r.html).join('')}</section>` : '';
   const order = (byAcc ? accts(cur) : cats(cur)).map(c => c.id);
   const catIds = Object.keys(grid).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const cellMax = Math.max(1, ...catIds.flatMap(id => grid[id]));
@@ -760,6 +867,7 @@ function renderYear() {
     <div class="sub">${used ? `Average ${minus(cur, sum / used, {round: true})} per month across ${used} month${used > 1 ? 's' : ''} with spends` : inc ? 'No spends recorded this year' : 'Nothing recorded this year'}</div>
     ${inSplit(cur, inc, sum)}
   </section>
+  ${budgets}
   ${used || inc ? `<section class="card"><h3>Monthly total</h3><div class="chart" id="yChart"></div><div class="caption">${inc ? 'Bars: spent. Green line: money in. ' : ''}Tap a month to open it.</div></section>
   ${used ? `<section class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><h3 style="margin:0">Breakdown (${CURS[cur].sym})</h3><div class="seg" role="tablist" aria-label="Break down by"><button role="tab" data-act="grid" data-g="cat" aria-selected="${!byAcc}">Category</button><button role="tab" data-act="grid" data-g="acc" aria-selected="${byAcc}">Account</button></div></div><div class="gridwrap"><table class="grid">
     <thead><tr><th scope="col">${byAcc ? 'Account' : 'Category'}</th>${MONTHS.map(m => `<th scope="col">${m}</th>`).join('')}<th scope="col">Total</th></tr></thead>
@@ -867,8 +975,7 @@ function dueItems(cur, month) {
     else continue;
     const fixedId = `${sid}-${last.rep === 'y' ? month.slice(0, 4) : month}`;
     if (S.entries[fixedId]) continue; // already added or skipped, on any device
-    const [y, mo] = month.split('-').map(Number);
-    out.push({last, fixedId, date: `${month}-${pad(Math.min(+last.date.slice(8, 10), new Date(y, mo, 0).getDate()))}`});
+    out.push({last, fixedId, date: `${month}-${pad(Math.min(+last.date.slice(8, 10), daysIn(month)))}`});
   }
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.last.title.localeCompare(b.last.title));
 }
@@ -886,7 +993,7 @@ function dueAction(a, id) {
   }
   const d = list.find(x => x.fixedId === id); if (!d) return;
   if (a === 'dueedit') { openEntry(null, null, {cur, last: d.last, fixedId: d.fixedId, date: d.date}); return; }
-  if (a === 'dueadd') { addDue(d); changed(); toast(`Added ${money(cur, d.last.amt)} · ${d.last.title}`); return; }
+  if (a === 'dueadd') { const before = budgetStatus(cur, d.date); addDue(d); changed(); toast(`Added ${money(cur, d.last.amt)} · ${d.last.title}${crossedBudget(cur, d.date, before)}`); return; }
   if (a === 'dueskip') {
     const now = Date.now();
     S.entries[d.fixedId] = {id: d.fixedId, cur, date: d.date, amt: 0, title: d.last.title, cat: d.last.cat, series: d.last.series, skipped: true, deleted: true, created: now, updated: now};
@@ -953,7 +1060,7 @@ function fillDatalists(cur) {
 function setCat(id) { const r = F.cats.querySelector(`input[value="${CSS.escape(id || '')}"]`); if (r) r.checked = true; }
 function selectedCat() { const r = F.cats.querySelector('input:checked'); return r ? r.value : null; }
 function syncDateChips() { $('#dToday').setAttribute('aria-pressed', F.date.value === todayStr()); $('#dYest').setAttribute('aria-pressed', F.date.value === todayStr(-1)); }
-function defaultDate() { const t = todayStr(); return t.startsWith(S.ui.month) ? t : (S.ui.month < t.slice(0, 7) ? `${S.ui.month}-${pad(new Date(+S.ui.month.slice(0, 4), +S.ui.month.slice(5, 7), 0).getDate())}` : `${S.ui.month}-01`); }
+function defaultDate() { const t = todayStr(); return t.startsWith(S.ui.month) ? t : (S.ui.month < t.slice(0, 7) ? `${S.ui.month}-${pad(daysIn(S.ui.month))}` : `${S.ui.month}-01`); }
 const sheetCur = () => editing ? editing.cur : prefill ? prefill.cur : S.ui.cur;
 function shortDate(d) { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-GB', y === new Date().getFullYear() ? {day: 'numeric', month: 'short'} : {day: 'numeric', month: 'short', year: 'numeric'}); }
 // Category chips of the side: spend categories, or Refund plus the income categories.
@@ -1090,6 +1197,7 @@ function saveEntry(again) {
   if (side === 'in') S.ui.lastAccIn = {...(S.ui.lastAccIn || {}), [cur]: acc};
   else { S.ui.lastAcc = {...(S.ui.lastAcc || {}), [cur]: acc}; S.ui.lastVia = {...(S.ui.lastVia || {}), [cur]: via}; }
   delete e.deleted;
+  const budBefore = budgetStatus(cur, e.date);
   S.entries[e.id] = e; markDirty(e.id);
   // a linked refund that covers the spend ends its "money due back"
   let paidBack = false;
@@ -1097,7 +1205,7 @@ function saveEntry(again) {
   if (!e.date.startsWith(S.ui.month)) { S.ui.month = e.date.slice(0, 7); S.ui.cat = null; }
   askPersist();
   changed();
-  const what = `${money(cur, amt)} · ${title}${paidBack ? ` · ${sp.title} is paid back` : ''}`;
+  const what = `${money(cur, amt)} · ${title}${paidBack ? ` · ${sp.title} is paid back` : ''}${crossedBudget(cur, e.date, budBefore)}`;
   if (again) { resetForAnother(); toast(`Saved ${what}`); }
   else { closeDlg(F.dlg); toast(`${editing ? 'Updated' : 'Saved'} ${what}`); }
 }
@@ -1465,6 +1573,13 @@ async function openSettings() {
     <div id="sCats">${cats(cur).map((c, i) => `<div class="catedit"><i class="sw" style="background:${catColor(c)}"></i><input class="inp" data-i="${i}" value="${esc(c.name)}" aria-label="Category name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(c.name)}" ${counts[c.id] ? `title="Used by ${counts[c.id]} entries"` : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
     <div class="row2" style="margin-top:6px"><input class="inp" id="sNewCat" placeholder="New category" autocomplete="off"><button class="btn" id="sAddCat">Add</button></div>
     <div class="hint">Each tab has its own categories. Switch tabs to edit the other one. A category that's in use can be renamed but not removed.</div>
+    <div class="section">Budgets · ${CURS[cur].sym} ${cur} tab</div>
+    <div id="sBuds">
+      <div class="budedit"><span class="nm">Monthly, all categories</span><input class="inp num" data-bk="budget" inputmode="decimal" autocomplete="off" value="${budStr(S.cats[cur].budget)}" placeholder="None" aria-label="Monthly budget for all categories"><span class="mini" style="visibility:hidden" aria-hidden="true">/ month</span></div>
+      <div class="budedit"><span class="nm">Yearly bills</span><input class="inp num" data-bk="ybudget" inputmode="decimal" autocomplete="off" value="${budStr(S.cats[cur].ybudget)}" placeholder="None" aria-label="Budget for yearly bills"><span class="mini" style="visibility:hidden" aria-hidden="true">/ month</span></div>
+      ${cats(cur).map((c, i) => `<div class="budedit"><span class="nm"><i class="sw" style="background:${catColor(c)}"></i>${esc(c.name)}</span><input class="inp num" data-b="${i}" inputmode="decimal" autocomplete="off" value="${budStr(c.budget)}" placeholder="None" aria-label="Budget for ${esc(c.name)}"><button type="button" class="mini" data-per="${i}" aria-label="Budget period for ${esc(c.name)}">${c.per === 'y' ? '/ year' : '/ month'}</button></div>`).join('')}
+    </div>
+    <div class="hint">Same amount every month or year, empty = no budget. Monthly budgets leave out yearly repeats (they count under Yearly bills) and categories with a yearly budget. Give irregular spending such as Travel a yearly budget.</div>
     <div class="section">Accounts · ${CURS[cur].sym} ${cur} tab</div>
     <div id="sAccs">${accts(cur).map((a, i) => `<div class="catedit"><input class="inp" data-i="${i}" value="${esc(a.name)}" aria-label="Account name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(a.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
     <div class="row2" style="margin-top:6px"><input class="inp" id="sNewAcc" placeholder="New account or card" autocomplete="off"><button class="btn" id="sAddAcc">Add</button></div>
@@ -1492,7 +1607,7 @@ async function openSettings() {
   bindLockSettings(body);
   const inst = $('#sInstall', body); if (inst) inst.onclick = async () => { installEvt.prompt(); installEvt = null; inst.remove(); };
   const touchCats = () => { S.cats[cur].updated = Date.now(); markDirty('cats:' + cur); learnCache = null; save(); render(); };
-  $$('#sCats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = cats(cur)[+inp.dataset.i].name; return; } cats(cur)[+inp.dataset.i].name = v; touchCats(); }));
+  $$('#sCats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = cats(cur)[+inp.dataset.i].name; return; } cats(cur)[+inp.dataset.i].name = v; touchCats(); openSettings(); }));
   $$('#sCats [data-del]', body).forEach(b => b.addEventListener('click', () => {
     const c = cats(cur)[+b.dataset.del];
     if (counts[c.id]) { toast(`“${c.name}” is used by ${counts[c.id]} entries. Rename it instead.`); return; }
@@ -1506,6 +1621,20 @@ async function openSettings() {
     let slot = 0; for (let i = 1; i <= 11; i++) if (!usedSlots.has(i)) { slot = i; break; }
     cats(cur).push({id, name, slot}); touchCats(); openSettings();
   });
+  // budgets: empty clears, a wrong amount puts the old value back
+  const setBud = (inp, obj, key) => {
+    const raw = inp.value.trim(), v = raw ? parseAmount(raw) : 0;
+    if (raw && (!isFinite(v) || v <= 0)) { inp.value = budStr(obj[key]); toast('Enter an amount, e.g. 400'); return; }
+    if (v) obj[key] = v; else delete obj[key];
+    inp.value = budStr(obj[key]); touchCats();
+  };
+  $$('#sBuds [data-bk]', body).forEach(inp => inp.addEventListener('change', () => setBud(inp, S.cats[cur], inp.dataset.bk)));
+  $$('#sBuds [data-b]', body).forEach(inp => inp.addEventListener('change', () => setBud(inp, cats(cur)[+inp.dataset.b], 'budget')));
+  $$('#sBuds [data-per]', body).forEach(b => b.addEventListener('click', () => {
+    const c = cats(cur)[+b.dataset.per];
+    if (c.per === 'y') delete c.per; else c.per = 'y';
+    b.textContent = c.per === 'y' ? '/ year' : '/ month'; touchCats();
+  }));
   const accCounts = {}; live(cur).forEach(e => { if (e.acc) accCounts[e.acc] = (accCounts[e.acc] || 0) + 1; });
   const touchAccs = () => { S.accts[cur].updated = Date.now(); markDirty('accts:' + cur); save(); render(); };
   $$('#sAccs input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = accts(cur)[+inp.dataset.i].name; return; } accts(cur)[+inp.dataset.i].name = v; touchAccs(); }));
