@@ -89,6 +89,44 @@ header.top{position:sticky;top:0;z-index:5;background:var(--page);padding-top:en
 .over{color:var(--danger);font-weight:650}
 /* the Spent card */
 .sum{padding:14px 16px}
+/* search page */
+.sbar{flex:1;display:flex;align-items:center;gap:6px;height:48px;min-width:0;border-radius:24px;background:var(--soft);padding:0 2px 0 14px}
+.sbar>.ic{color:var(--ink2)}
+.sbar input{flex:1;min-width:0;height:100%;border:0;background:transparent;font-size:16px;outline:none}
+.sbar input::-webkit-search-cancel-button{display:none}
+.sbar .iconbtn{width:44px;height:44px}
+.fchips{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:var(--maxw);width:100%;margin:0 auto;padding:6px var(--gut)}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex:none;display:inline-flex;align-items:center;height:38px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.fchip button{height:100%;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:0 12px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.fchip.on{background:var(--wash);border-color:transparent}
+.fchip.on button{color:var(--ml-highlight-text)}
+.fchip.on button+button{padding:0 12px 0 4px}
+.stotal{margin:8px 4px 0;font-size:14px;color:var(--ink2)}
+.stotal b{color:var(--ink);font-weight:650;font-size:15px}
+.sempty{padding-top:56px}
+.sempty .disc{margin:0 auto 14px;width:56px;height:56px}
+.sempty small{display:block;margin-top:14px;font-size:13px}
+mark{background:var(--wash);color:inherit;border-radius:3px;padding:0 1px}
+#pickBody .r[aria-pressed="true"]{background:var(--wash)}
+/* month review */
+.review{padding:12px 14px;cursor:pointer;border-color:transparent;background:linear-gradient(135deg,var(--wash),var(--surface) 70%)}
+.review .rh{display:flex;align-items:center;gap:8px;color:var(--accent)}
+.review .rh b{flex:1;color:var(--ink);font-size:15px}
+.review .rh .iconbtn{width:40px;height:40px;margin:-10px -10px -10px 0;color:var(--ink2)}
+.rbig{font-size:26px;line-height:32px;font-weight:750;letter-spacing:-.02em;margin-top:4px}
+.rbig small{font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--ink2);margin-left:8px}
+.rbig small.in{color:var(--ok)}
+.review .ln{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;color:var(--ink2)}
+.review .ln b{color:var(--ink);font-weight:650}.review .ln b.in{color:var(--ok)}
+.lnic{width:32px;display:grid;place-items:center;flex:none;color:var(--ok)}
+.rgo{display:inline-flex;align-items:center;gap:2px;min-height:36px;margin-top:4px;padding:0;border:0;background:transparent;color:var(--accent);font-weight:650;font-size:13.5px}
+.krow{display:flex;align-items:center;gap:2px}
+.eye{display:grid;place-items:center;width:44px;height:44px;margin:-12px -10px -12px 0;border:0;border-radius:999px;background:transparent;color:var(--ink2)}
+.eye .ic{width:20px;height:20px}
+.eye:hover{background:var(--soft)}
+.eye[aria-pressed="true"]{color:var(--accent)}
+.eye[aria-pressed="true"] .ic{background:var(--wash);border-radius:8px;padding:2px;width:24px;height:24px}
 .sum .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .sum .right{text-align:right;font-size:13.5px;color:var(--ink2);line-height:1.35;flex:none}
 .sum .right b{color:var(--ink);font-size:15px;font-weight:650}
@@ -128,8 +166,17 @@ button.r:hover,.entry:hover{background:var(--soft)}
 .ico.danger{background:var(--ml-danger-soft);color:var(--danger)}
 .ic.danger{color:var(--danger)}
 .day{margin-top:14px}
+.entry{touch-action:pan-y;position:relative;background:var(--surface)}
+.entry.swiping{z-index:1;transition:none;box-shadow:var(--e2)}
+.entry:not(.swiping){transition:background var(--t1),transform var(--t2)}
+.swl{position:absolute;left:0;right:0;display:flex;align-items:center;padding:0 20px;font-weight:700;font-size:14.5px;background:var(--accent);color:var(--accent-ink)}
+.swl span{display:none;align-items:center;gap:8px;opacity:.7;transition:opacity var(--t1)}
+.swl.go span{opacity:1}
+.swl[data-side="again"] .again,.swl[data-side="del"] .del{display:inline-flex}
+.swl[data-side="del"]{justify-content:flex-end;background:var(--ml-danger-solid);color:var(--ml-on-danger)}
+@media (prefers-reduced-motion:reduce){.entry:not(.swiping){transition:none}}
 .dayhead{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px;padding:0 6px 7px;font-weight:650}
-.daybox{background:var(--surface);border:1px solid var(--ring);border-radius:20px;overflow:hidden}
+.daybox{position:relative;background:var(--surface);border:1px solid var(--ring);border-radius:20px;overflow:hidden}
 /* buttons and controls */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:650;min-height:44px}
 .btn:hover{background:var(--soft)}
@@ -186,7 +233,14 @@ button.r:hover,.entry:hover{background:var(--soft)}
 .bud{grid-column:1/-1;position:relative;display:block;height:8px;background:var(--track);border-radius:4px}
 .bud>span{display:block;height:100%;border-radius:4px}
 .bud>i{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--ink2);border-radius:1px}
-.sw{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
+.igrid{display:grid;grid-template-columns:repeat(6,48px);justify-content:space-between;row-gap:10px}
+.igrid input{position:absolute;opacity:0;pointer-events:none}
+.igrid label{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--ink2);background:var(--page);cursor:pointer}
+.igrid input:checked+label{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.igrid input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.cm{--c:var(--c0);display:inline-grid;place-items:center;flex:none;width:18px;height:18px;color:var(--c);font-size:13px;font-weight:750;line-height:1}
+.cm[data-l]::before{content:attr(data-l)}
+table.grid .disc{width:26px;height:26px;font-size:12px}table.grid .disc .ic{width:15px;height:15px}
 .strip{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;margin:4px 0 8px}
 .strip i{display:block;height:100%}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
@@ -264,7 +318,7 @@ details.more{border:1px solid var(--ring);border-radius:16px;margin:16px 0 4px;b
 details.more>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;cursor:pointer}
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary b{display:block;font-weight:650}
-details.more>summary span{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.more>summary span{display:block;font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
 details.more>summary>div{flex:1;min-width:0}
 details.more .chev{transition:transform var(--t2)}
 details.more[open] .chev{transform:rotate(180deg)}
@@ -303,7 +357,8 @@ dialog.lock::backdrop{background:var(--page)}
 .toast button{border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline;padding:4px}
 @media (min-width:640px){.big{font-size:40px;line-height:46px}}
 @media (min-width:960px){:root{--maxw:900px}}
-@media (forced-colors:active){.bar span,.bud>span,.sw,.strip i,.chart .barm,.chart .incl,.chart .incd,.mark{forced-color-adjust:none}}
+@media (forced-colors:active){.igrid input:checked+label{outline:2px solid}}
+@media (forced-colors:active){.bar span,.bud>span,.strip i,.chart .barm,.chart .incl,.chart .incd,.mark{forced-color-adjust:none}}
 </style>
 </head>
 <body>
@@ -315,6 +370,7 @@ dialog.lock::backdrop{background:var(--page)}
       <button role="tab" data-cur="EUR">€ EUR</button>
       <button role="tab" data-cur="INR">₹ INR</button>
     </div>
+    <button class="iconbtn" id="searchBtn" aria-label="Search entries"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <button class="iconbtn" id="syncBtn" aria-label="Sync"><svg class="ic" viewBox="0 0 24 24" id="syncIc"></svg><span class="cdot" id="syncDot" hidden></span><span class="badge" id="syncBadge" hidden></span></button>
   </div>
   <div class="stick" id="stick" hidden aria-hidden="true"></div>
@@ -408,6 +464,7 @@ dialog.lock::backdrop{background:var(--page)}
     </div>
     <div class="dlgfoot">
       <button type="button" class="iconbtn" id="fDelete" aria-label="Delete" title="Delete" hidden><svg class="ic danger" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+      <button type="button" class="iconbtn" id="fAgain" aria-label="Add again" title="Add again" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2M14 11v6M11 14h6"/></svg></button>
       <button type="button" class="btn" id="fRefund" hidden>Add refund</button>
       <span class="spacer"></span>
       <button type="button" class="btn" id="fSaveMore">Save &amp; add another</button>
@@ -443,6 +500,21 @@ dialog.lock::backdrop{background:var(--page)}
     <div class="dlgbody" id="itemBody"></div>
     <div class="dlgfoot" id="itemFoot"></div>
   </form>
+</dialog>
+
+<!-- Search (since 1.10) and the small sheet its filter chips open -->
+<dialog id="searchDlg" class="page" aria-label="Search">
+  <div class="dlg">
+    <div class="dlghead"><button type="button" class="iconbtn" data-close aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="sbar"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="sQ" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="Search entries"><button type="button" class="iconbtn" id="sClear" aria-label="Clear search" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+    <div class="fchips" id="sChips" role="group" aria-label="Filters"></div>
+    <div class="dlgbody" id="searchBody"></div>
+  </div>
+</dialog>
+<dialog id="pickDlg" class="sheet" aria-labelledby="pickTitle">
+  <div class="dlg">
+    <div class="dlghead"><h2 id="pickTitle"></h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlgbody" id="pickBody"></div>
+  </div>
 </dialog>
 
 <dialog id="syncDlg" class="page" aria-labelledby="syncTitle">
@@ -488,14 +560,14 @@ dialog.lock::backdrop{background:var(--page)}
 
 <script>
 'use strict';
-const APP_VERSION = '1.9';
+const APP_VERSION = '1.10';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
 };
 const DEFAULT_CATS = [
   ['basics', 'Basics'], ['groceries', 'Groceries'], ['eatout', 'Eating out'], ['transport', 'Transport'],
-  ['shopping', 'Shopping'], ['travel', 'Travel'], ['health', 'Health'], ['subs', 'Subscriptions', 10], ['fun', 'Entertainment', 11], ['misc', 'Misc', 8]
+  ['shopping', 'Shopping'], ['travel', 'Travel'], ['health', 'Health'], ['subs', 'Subscriptions', 10], ['fun', 'Entertainment', 11], ['gifts', 'Gifts', 9], ['misc', 'Misc', 8]
 ];
 const SEED_RULES = {
   basics: ['rent', 'miete', 'electricity', 'elec', 'strom', 'internet', 'wifi', 'broadband', 'mvv', 'deutschlandticket', 'd-ticket', 'phone bill', 'mobile', 'recharge', 'insurance', 'versicherung', 'rundfunk', 'gez', 'maintenance', 'o2', 'swm', 'stadtwerke', 'vodafone', 'telekom', 'airtel', 'jio', 'kita', 'kindergarten', 'daycare', 'creche', 'school fees'],
@@ -504,10 +576,15 @@ const SEED_RULES = {
   groceries: ['grocery', 'groceries', 'rewe', 'edeka', 'aldi', 'lidl', 'penny', 'netto', 'kaufland', 'dm', 'rossmann', 'bigbasket', 'blinkit', 'zepto', 'instamart', 'dmart', 'vegetables', 'veggies', 'milk', 'fruits', 'kirana'],
   eatout: ['coffee', 'chai', 'tea', 'ccd', 'starbucks', 'lunch', 'dinner', 'breakfast', 'snack', 'snacks', 'restaurant', 'cafe', 'café', 'zomato', 'swiggy', 'lieferando', 'wolt', 'pizza', 'beer', 'bar', 'ice cream', 'juice', 'bakery'],
   transport: ['cab', 'uber', 'ola', 'rapido', 'auto', 'taxi', 'bolt', 'metro', 'bus', 'train', 'fuel', 'petrol', 'diesel', 'parking', 'toll', 'tram', 'e-scooter', 'scooter'],
-  shopping: ['diaper', 'diapers', 'windeln', 'pampers', 'baby', 'baby food', 'toys', 'spielzeug', 'amazon', 'flipkart', 'myntra', 'zalando', 'ikea', 'clothes', 'shoes', 'decathlon', 'mediamarkt', 'saturn', 'ajio', 'nykaa', 'gift'],
-  travel: ['flight', 'hotel', 'airbnb', 'booking', 'trip', 'lufthansa', 'indigo', 'air india', 'irctc', 'hostel', 'visa', 'vacation', 'holiday'],
+  shopping: ['diaper', 'diapers', 'windeln', 'pampers', 'baby', 'baby food', 'toys', 'spielzeug', 'amazon', 'flipkart', 'myntra', 'zalando', 'ikea', 'clothes', 'shoes', 'decathlon', 'mediamarkt', 'saturn', 'ajio', 'nykaa'],
+  gifts: ['gift', 'gifts', 'present', 'presents', 'geschenk', 'geschenke', 'return gift', 'wedding gift', 'birthday gift'],
+  travel: ['hotel', 'booking', 'trip', 'hostel', 'visa', 'vacation', 'holiday'],
   health: ['kinderarzt', 'paediatrician', 'pediatrician', 'pharmacy', 'apotheke', 'medicine', 'medicines', 'doctor', 'arzt', 'gym', 'dentist', 'hospital', 'clinic', 'physio']
 };
+// Travel words checked before every other list: airlines and booking sites, so "Train ticket" at
+// IRCTC is Travel while a plain "train", "bus" or "cab" stays Transport (local). Words that also fit a
+// local ride ("trip", "booking") stay in the travel list above, after Transport.
+const TRAVEL_FIRST = ['flight', 'flights', 'airbnb', 'lufthansa', 'indigo', 'air india', 'akasa', 'irctc', 'redbus', 'abhibus', 'makemytrip', 'cleartrip', 'goibibo', 'ixigo'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DEFAULT_ACCTS = {
   EUR: [['db', 'DB'], ['n26', 'N26'], ['gebuehrenfrei', 'Gebührenfrei'], ['cash', 'Cash'], ['other', 'Other']],
@@ -573,14 +650,44 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   next: '<path d="m9 6 6 6-6 6"/>',
   prev: '<path d="m15 6-6 6 6 6"/>',
-  down: '<path d="m6 9 6 6 6-6"/>'
+  down: '<path d="m6 9 6 6 6-6"/>',
+  // 1.10: icons for the category picker and the UI (search, eye, lock, add again)
+  gift: '<rect x="4" y="8" width="16" height="4" rx="1"/><path d="M5.5 12v7.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V12M12 8v12.5M12 8C10.5 4.5 6.5 4 6.5 6.3S10 8 12 8zM12 8c1.5-3.5 5.5-4 5.5-1.7S14 8 12 8z"/>',
+  coffee: '<path d="M5 9h11v4.5a5.5 5.5 0 0 1-5.5 5.5A5.5 5.5 0 0 1 5 13.5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c-.7.9-.7 1.8 0 2.7M12 3.5c-.7.9-.7 1.8 0 2.7"/>',
+  bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+  car: '<path d="M4 16.5V13l2-5.2A2.5 2.5 0 0 1 8.3 6h7.4a2.5 2.5 0 0 1 2.3 1.8L20 13v3.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5zM4 13h16M6.5 17v2.5M17.5 17v2.5M7.5 15h.01M16.5 15h.01"/>',
+  plane: '<path d="M12 2.5c.8 0 1.5.9 1.5 2.2v4.6l7.5 4.6v2l-7.5-2.4v4.3l2.5 2v1.7L12 20.4l-4 1.1v-1.7l2.5-2v-4.3L3 15.9v-2l7.5-4.6V4.7c0-1.3.7-2.2 1.5-2.2z"/>',
+  wrench: '<path d="M15.5 3.5a5 5 0 0 0-4.7 6.7L3.5 17.5v3h3l7.3-7.3a5 5 0 0 0 6.7-4.7l-3 1.5-2.5-2.5z"/>',
+  shirt: '<path d="M8.5 4 3.5 6.5l1.8 4.3L7 10.2V20h10v-9.8l1.7.6 1.8-4.3L15.5 4c-.5 1.7-1.8 2.6-3.5 2.6S9 5.7 8.5 4z"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  book: '<path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14"/>',
+  sparkle: '<path d="M11 3.5c.6 3.8 1.7 4.9 5.5 5.5-3.8.6-4.9 1.7-5.5 5.5-.6-3.8-1.7-4.9-5.5-5.5 3.8-.6 4.9-1.7 5.5-5.5zM18 14.5c.3 1.8.8 2.3 2.5 2.5-1.7.3-2.2.8-2.5 2.5-.3-1.7-.8-2.2-2.5-2.5 1.7-.2 2.2-.7 2.5-2.5z"/>',
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  baby: '<circle cx="12" cy="13" r="7.5"/><path d="M9.5 12h.01M14.5 12h.01M10 15.5c1.2 1 2.8 1 4 0M12 5.5c0-1.6 1-2.5 2.5-2.5"/>',
+  paw: '<circle cx="6.5" cy="10.5" r="1.7"/><circle cx="10" cy="6.5" r="1.7"/><circle cx="14.5" cy="6.5" r="1.7"/><circle cx="18" cy="10.5" r="1.7"/><path d="M12.2 11.5c-2.5 0-5 3.5-5 6 0 1.5 1 2.5 2.5 2.5 1 0 1.6-.5 2.5-.5s1.5.5 2.5.5c1.5 0 2.5-1 2.5-2.5 0-2.5-2.5-6-5-6z"/>',
+  handHeart: '<path d="M3 14.5h2.5l3.5 1.5h3.5a1.5 1.5 0 0 1 0 3H9.5M12.5 19l5.5-2.4a1.6 1.6 0 0 1 1.3 2.9L13 22H7.5L3 20.5"/><path d="M14 11.5s-4-2.4-4-5a2 2 0 0 1 4-.7 2 2 0 0 1 4 .7c0 2.6-4 5-4 5z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M10 5.7a9.6 9.6 0 0 1 2-.2c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.4 3.2M6.6 6.6C3.9 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  copyPlus: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2M14 11v6M11 14h6"/>'
 };
 const ic = (name, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 // One icon per default category id; a category you add yourself shows its first letter.
-const CAT_ICON = {basics: 'home', groceries: 'cart', eatout: 'fork', transport: 'bus', shopping: 'bag', travel: 'suitcase', health: 'heart', subs: 'play', fun: 'ticket', misc: 'dots'};
+const CAT_ICON = {basics: 'home', groceries: 'cart', eatout: 'fork', transport: 'bus', shopping: 'bag', travel: 'suitcase', health: 'heart', subs: 'play', fun: 'ticket', gifts: 'gift', misc: 'dots'};
+// The icon picker (since 1.10): 24 icons in four rows of six. A category's own `icon` wins over
+// CAT_ICON; 'letter' means its first letter, also for a default category.
+const PICK_ICONS = [['home', 'Home'], ['cart', 'Cart'], ['fork', 'Fork and knife'], ['coffee', 'Coffee'], ['bolt', 'Bolt'], ['play', 'Play'],
+  ['bus', 'Bus'], ['car', 'Car'], ['plane', 'Plane'], ['suitcase', 'Suitcase'], ['wrench', 'Wrench'], ['ticket', 'Ticket'],
+  ['bag', 'Bag'], ['shirt', 'Shirt'], ['gift', 'Gift'], ['phone', 'Phone'], ['book', 'Book'], ['sparkle', 'Sparkle'],
+  ['heart', 'Heart'], ['dumbbell', 'Dumbbell'], ['baby', 'Baby'], ['paw', 'Paw'], ['handHeart', 'Hand with heart'], ['dots', 'Dots']];
+const catIcon = c => c.icon === 'letter' ? null : ICONS[c.icon] ? c.icon : CAT_ICON[c.id] || null;
+// A small icon (or letter) in a colour, for chips: the category chips of the add and repeat sheets.
+const chipMark = (color, icon, name) => `<span class="cm" style="--c:${color}" aria-hidden="true"${icon ? `>${ic(icon, 's')}` : ` data-l="${letterOf(name)}">`}</span>`;
 // A soft disc in colour `color` with an icon name or, without one, the first letter of `name`.
 // The letter sits in a CSS attribute, so it never joins the row's text.
-const disc = (color, icon, name, sm) => `<span class="disc${sm ? ' sm' : ''}" style="--c:${color}" aria-hidden="true"${icon ? `>${ic(icon)}` : ` data-l="${esc((String(name || '?').trim()[0] || '?').toUpperCase())}">`}</span>`;
+const letterOf = name => esc((String(name || '?').trim()[0] || '?').toUpperCase());
+const disc = (color, icon, name, sm) => `<span class="disc${sm ? ' sm' : ''}" style="--c:${color}" aria-hidden="true"${icon ? `>${ic(icon)}` : ` data-l="${letterOf(name)}">`}</span>`;
 const slug = s => (String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'device');
 const daysIn = month => { const [y, m] = month.split('-').map(Number); return new Date(y, m, 0).getDate(); };
 function shiftMonth(m, d) { let [y, mo] = m.split('-').map(Number); mo += d; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return `${y}-${pad(mo)}`; }
@@ -592,7 +699,10 @@ function dayLabel(d) {
   return new Date(y, m - 1, dd).toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'});
 }
 const nfCache = {};
+// Every shown amount goes through money(). With the eye on (S.ui.hide, this device only) it shows
+// only the symbol and dots; opts.show keeps the digits where you type or pick an amount.
 function money(cur, minor, opts = {}) {
+  if (S.ui.hide && !opts.show) return opts.plain ? '•••' : CURS[cur].sym + '•••';
   const v = minor / 100;
   const whole = Number.isInteger(v) || opts.round;
   const key = cur + whole + !!opts.compact + !!opts.plain;
@@ -687,9 +797,9 @@ const capId = (id, none) => id ? id.charAt(0).toUpperCase() + id.slice(1) : none
 function vcatName(cur, id) { const c = vcats(cur).find(x => x.id === id); return c ? c.name : capId(id, 'Other'); }
 function icatName(cur, id) { if (id === REFUND) return 'Refund'; const c = icats(cur).find(x => x.id === id); return c ? c.name : capId(id, 'Other'); }
 // Name and colour of an entry's category, for every kind.
-function catOf(cur, e) { if (kindOf(e) === 'income') return {name: icatName(cur, e.cat), color: 'var(--ok)', icon: 'arrowIn'}; if (kindOf(e) === 'invest') return {name: vcatName(cur, e.cat), color: 'var(--inv)', icon: 'trend'}; const c = catInfo(cur, e.cat); return {name: c.name, color: catColor(c), icon: CAT_ICON[c.id]}; }
+function catOf(cur, e) { if (kindOf(e) === 'income') return {name: icatName(cur, e.cat), color: 'var(--ok)', icon: 'arrowIn'}; if (kindOf(e) === 'invest') return {name: vcatName(cur, e.cat), color: 'var(--inv)', icon: 'trend'}; const c = catInfo(cur, e.cat); return {name: c.name, color: catColor(c), icon: catIcon(c)}; }
 // The disc of a spend category: its colour and icon, or its first letter.
-const catDisc = (c, sm) => disc(catColor(c), CAT_ICON[c.id], c.name, sm);
+const catDisc = (c, sm) => disc(catColor(c), catIcon(c), c.name, sm);
 // Refunded amount per spend id, from the live refunds of a tab; skip leaves out the refund being edited.
 function backMap(cur, skip) { const m = {}; live(cur).forEach(e => { if (e.kind === 'refund' && e.of && e.id !== skip) m[e.of] = (m[e.of] || 0) + e.amt; }); return m; }
 // money() with a real minus sign for amounts below zero (refunds bigger than spends)
@@ -806,7 +916,8 @@ function suggestCat(cur, title, place, side = 'out') {
   const s = `${title || ''} ${place || ''}`.toLowerCase();
   if (!s.trim()) return null;
   const ids = new Set(side === 'in' ? [REFUND, ...icats(cur).map(c => c.id)] : side === 'inv' ? vcats(cur).map(c => c.id) : cats(cur).map(c => c.id));
-  for (const [cat, kws] of Object.entries(side === 'in' ? IN_RULES : side === 'inv' ? INV_RULES : SEED_RULES)) {
+  const rules = side === 'in' ? Object.entries(IN_RULES) : side === 'inv' ? Object.entries(INV_RULES) : [['travel', TRAVEL_FIRST], ...Object.entries(SEED_RULES)];
+  for (const [cat, kws] of rules) {
     if (!ids.has(cat)) continue;
     for (const kw of kws) if (new RegExp(`(^|[^a-z])${escRe(kw)}($|[^a-z])`).test(s)) return cat;
   }
@@ -820,10 +931,11 @@ function render() {
   $$('#curTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.cur === cur));
   $$('#viewTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   $('#appTitle').textContent = v === 'settings' ? 'Settings' : 'Spends';
-  $('#curTabs').hidden = $('#addBtn').hidden = v === 'settings';
+  $('#curTabs').hidden = $('#addBtn').hidden = $('#searchBtn').hidden = v === 'settings';
   cloudState();
   if (v === 'settings') renderSettings(); else if (v === 'year') renderYear(); else renderMonth();
   stickUpdate();
+  if ($('#searchDlg').open) fillSearch();   // a save or delete from the results
 }
 // The cloud in the app bar shows the sync state: a green dot when up to date, an amber count when
 // changes wait, a struck-out cloud when sync is paused or no folder is connected, no dot when a file
@@ -855,10 +967,37 @@ function syncWarning() {
   if (days < 3) return '';
   return warnBox(`${times.length} change${times.length > 1 ? 's' : ''} not synced for ${days} days.`, 'sync', 'Sync now');
 }
+// The eye on the Spent cards: hides every amount on this device until tapped again (as in N26).
+const eyeBtn = () => `<button type="button" class="eye" data-act="hide" aria-pressed="${!!S.ui.hide}" aria-label="Hide amounts">${ic(S.ui.hide ? 'eyeOff' : 'eye')}</button>`;
 function navHTML(label, prevAct, nextAct) {
   return `<div class="nav"><button class="iconbtn" data-act="${prevAct}" aria-label="Previous">${ic('prev')}</button><h2>${label}</h2><button class="iconbtn" data-act="${nextAct}" aria-label="Next">${ic('next')}</button></div>`;
 }
 
+// Month review (since 1.10): in days 1 to 7 of the running month, a card about the month before, when
+// it has entries in this tab, until ✕ (S.ui.reviewed[cur] = that month, this device only).
+function reviewCard(cur, month, prevItems) {
+  const t = todayStr(), prev = shiftMonth(month, -1), pp = shiftMonth(prev, -1);
+  if (month !== t.slice(0, 7) || +t.slice(8, 10) > 7 || !prevItems.length || (S.ui.reviewed || {})[cur] === prev) return '';
+  const spent = net(prevItems), before = net(live(cur).filter(e => e.date.startsWith(pp))), inc = incomeOf(prevItems), inv = investOf(prevItems);
+  const pct = before > 0 && spent >= 0 ? Math.round((spent - before) / before * 100) : null;
+  const change = pct === null ? '' : pct ? `<small class="${pct < 0 ? 'in' : ''}">${Math.abs(pct)}% ${pct < 0 ? 'less' : 'more'} than ${monthName(pp, false)}</small>` : `<small>same as ${monthName(pp, false)}</small>`;
+  const byCat = {}; prevItems.filter(isOut).forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + signed(e); });
+  const top = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a])[0], topC = top && byCat[top] > 0 ? catInfo(cur, top) : null;
+  // budgets kept: the overall monthly one and each monthly category budget, as they are today
+  const bs = budgetSums(cur, prevItems), B = S.cats[cur].budget || 0;
+  const kept = [...(B ? [bs.month <= B] : []), ...cats(cur).filter(c => c.budget > 0 && c.per !== 'y').map(c => (bs.cat[c.id] || 0) <= c.budget)];
+  const n = inc - spent - inv;
+  const facts = [kept.length ? `<b>${kept.filter(Boolean).length} of ${kept.length}</b> budget${kept.length > 1 ? 's' : ''} kept` : '',
+    inc ? `Net <b class="${n >= 0 ? 'in' : ''}">${n >= 0 ? '+' : '−'}${money(cur, Math.abs(n), {round: true})}</b>` : ''].filter(Boolean).join(' · ');
+  const name = monthName(prev, false);
+  return `<section class="card review" data-act="rgo" aria-label="${name} in review">
+    <div class="rh">${ic('chart', 's')}<b>${name} in review</b><button type="button" class="iconbtn" data-act="rclose" aria-label="Hide the ${name} review">${ic('close', 's')}</button></div>
+    <div class="rbig num">${minus(cur, spent, {round: true})} ${change}</div>
+    ${topC ? `<div class="ln">${catDisc(topC, true)}<span>Biggest: <b>${esc(topC.name)} ${money(cur, byCat[top], {round: true})}</b></span></div>` : ''}
+    ${facts ? `<div class="ln"><span class="lnic">${ic('target', 's')}</span><span>${facts}</span></div>` : ''}
+    <button type="button" class="rgo" data-act="rgo">Open ${name}${ic('next', 'xs')}</button>
+  </section>`;
+}
 // What the month view computed for its sheets (Due, Breakdown) and the slim bar.
 let monthCache = null;
 function renderMonth() {
@@ -956,8 +1095,7 @@ function renderMonth() {
   shown.forEach(e => { (days[e.date] = days[e.date] || []).push(e); });
   const back = backMap(cur);
   // a day's total is its net spent; a day without spends shows its money in and invested instead
-  const dayTotal = arr => arr.some(isOut) ? minus(cur, net(arr)) : [incomeOf(arr) ? `<span class="in">+${money(cur, incomeOf(arr))}</span>` : '', investOf(arr) ? `<span class="inv">${money(cur, investOf(arr))}</span>` : ''].filter(Boolean).join(' · ');
-  const list = Object.keys(days).map(d => `<div class="day"><div class="dayhead"><span>${dayLabel(d)}</span><span class="num">${dayTotal(days[d])}</span></div><div class="daybox">${
+  const list = Object.keys(days).map(d => `<div class="day"><div class="dayhead"><span>${dayLabel(d)}</span><span class="num">${sumLabel(cur, days[d])}</span></div><div class="daybox">${
     days[d].map(e => entryRow(cur, e, back)).join('')
   }</div></div>`).join('');
 
@@ -993,8 +1131,9 @@ function renderMonth() {
 
   view.innerHTML = `${navHTML(monthName(month), 'mprev', 'mnext')}
   ${syncWarning()}
+  ${reviewCard(cur, month, prevItems)}
   <section class="card sum" id="sumCard" aria-label="Month total">
-    <div class="top"><div><div class="k">Spent in ${monthName(month, false)}</div><div class="big num">${minus(cur, sum, {round: true})}</div></div>
+    <div class="top"><div><div class="k krow">Spent in ${monthName(month, false)}${eyeBtn()}</div><div class="big num">${minus(cur, sum, {round: true})}</div></div>
       ${B ? `<div class="right num">${left}<br>of ${money(cur, B, {round: true})}${togo ? ` · ${togo} ${togo === 1 ? 'day' : 'days'}` : ''}</div>` : ''}</div>
     <div class="sub">${[delta, `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`, refunded ? `after ${money(cur, refunded)} in refunds` : ''].filter(Boolean).join(' · ')}</div>
     ${B ? budBar(bs.month, B, 'var(--accent)', mDone) : ''}
@@ -1044,7 +1183,11 @@ function stickUpdate() {
 let lastY = 0;
 addEventListener('scroll', () => { const y = scrollY; $('#addBtn').classList.toggle('small', y > 80 && y > lastY); lastY = y; stickUpdate(); }, {passive: true});
 
-function entryRow(cur, e, back) {
+// A day's (or a search month's) total: its net spent; without spends its money in and invested instead.
+const sumLabel = (cur, arr) => arr.some(isOut) ? minus(cur, net(arr)) : [incomeOf(arr) ? `<span class="in">+${money(cur, incomeOf(arr))}</span>` : '', investOf(arr) ? `<span class="inv">${money(cur, investOf(arr))}</span>` : ''].filter(Boolean).join(' · ');
+// o.date puts the date first in the line under the title (search); o.mk turns text into HTML (marks matches).
+function entryRow(cur, e, back, o = {}) {
+  const mk = o.mk || esc;
   const k = kindOf(e), c = catOf(cur, e);
   const acc = e.acc ? (k === 'income' ? 'into ' : '') + acctName(cur, e.acc) + (e.via && k === 'spend' ? ' · ' + viaName(e.via) : '') : k === 'spend' ? viaName(e.via) : '';
   const rep = e.rep === 'm' ? '↻ Monthly' : e.rep === 'y' ? '↻ Yearly' : '';
@@ -1058,8 +1201,8 @@ function entryRow(cur, e, back) {
     amt = '−' + amt; cls = 'a in'; dsc = disc('var(--ok)', 'undo');
   }
   const extra = k === 'spend' ? [back[e.id] ? `↩ ${money(cur, back[e.id])} back` : '', e.back ? 'Money due back' : ''] : [];
-  const sub = [lead, acc, rep, ...extra, e.place, e.note].filter(Boolean).map(esc).join(' · ');
-  return `<button class="entry" data-act="edit" data-id="${esc(e.id)}">${dsc}<span class="t"><div>${esc(e.title || c.name)}</div><div class="s">${sub}</div></span><span class="${cls}">${amt}</span></button>`;
+  const sub = [...[o.date ? shortDate(e.date) : '', lead, acc, rep, ...extra].filter(Boolean).map(esc), ...[e.place, e.note].filter(Boolean).map(mk)].join(' · ');
+  return `<button class="entry" data-act="edit" data-id="${esc(e.id)}" data-k="${k}">${dsc}<span class="t"><div>${mk(e.title || c.name)}</div><div class="s">${sub}</div></span><span class="${cls}">${amt}</span></button>`;
 }
 
 function renderYear() {
@@ -1097,12 +1240,12 @@ function renderYear() {
   const cellMax = Math.max(1, ...catIds.flatMap(id => grid[id]));
   const cell = (v, id, m) => v ? `<td class="c" data-act="cell" data-m="${m}" data-${byAcc ? 'acc' : 'cat'}="${esc(id)}" style="background:color-mix(in srgb,var(--accent) ${(6 + 34 * Math.max(0, v) / cellMax).toFixed(1)}%,transparent)">${minus(cur, v, {compact: true, plain: true})}</td>` : `<td class="sub">–</td>`;
   const rows = catIds.map(id => { const c = byAcc ? {name: acctName(cur, id)} : catInfo(cur, id); const rt = grid[id].reduce((a, b) => a + b, 0);
-    return `<tr><td><span class="nm" style="display:inline-flex;align-items:center;gap:7px">${byAcc ? '' : `<i class="sw" style="background:${catColor(c)}"></i>`}${esc(c.name)}</span></td>${grid[id].map((v, m) => cell(v, id, m)).join('')}<td class="tot">${minus(cur, rt, {compact: true, plain: true})}</td></tr>`; }).join('');
+    return `<tr><td><span class="nm" style="display:inline-flex;align-items:center;gap:7px">${byAcc ? '' : catDisc(c, true)}${esc(c.name)}</span></td>${grid[id].map((v, m) => cell(v, id, m)).join('')}<td class="tot">${minus(cur, rt, {compact: true, plain: true})}</td></tr>`; }).join('');
 
   view.innerHTML = `${navHTML(String(year), 'yprev', 'ynext')}
   ${syncWarning()}
   <section class="card sum" aria-label="Year total">
-    <div class="k">Spent in ${year}</div>
+    <div class="k krow">Spent in ${year}${eyeBtn()}</div>
     <div class="big num">${minus(cur, sum, {round: true})}</div>
     <div class="sub">${used ? `Average ${minus(cur, sum / used, {round: true})} per month across ${used} month${used > 1 ? 's' : ''} with spends` : inc || inv ? 'No spends recorded this year' : 'Nothing recorded this year'}</div>
     ${inSplit(cur, inc, sum, inv)}
@@ -1191,6 +1334,9 @@ function onAct(e) {
     if (sheet) closeDlg(sheet);   // a row of the Breakdown sheet filters the entries under it
   }
   else if (a === 'grid') { S.ui.grid = b.dataset.g; }
+  else if (a === 'hide') { S.ui.hide = !S.ui.hide; save(); render(); $('#view .eye').focus(); return; }
+  else if (a === 'rclose') { S.ui.reviewed = {...(S.ui.reviewed || {}), [S.ui.cur]: shiftMonth(S.ui.month, -1)}; }
+  else if (a === 'rgo') { S.ui.month = shiftMonth(S.ui.month, -1); S.ui.cat = S.ui.acc = null; save(); render(); scrollTo(0, 0); return; }
   else if (a === 'edit') { openEntry(S.entries[b.dataset.id]); return; }
   else if (a === 'sync') { openSync(); return; }
   else if (a === 'reconnect' || a === 'pass') { folderSync(false).then(m => toast(plain(m))).catch(e => { if (e.name !== 'AbortError') toast(e.message || String(e)); }); return; }
@@ -1290,6 +1436,7 @@ function closeDlg(d) { if (d.open) d.close(); }
 $$('dialog:not(#lockDlg)').forEach(d => {
   d.addEventListener('close', () => {
     const i = dlgStack.lastIndexOf(d); if (i >= 0) dlgStack.splice(i, 1);
+    const t = $('#toast'); if (d.contains(t)) toastHost().append(t);   // a toast outlives the sheet it showed over
     if (history.state && history.state.dlg === d.id) { dlgBack = true; history.back(); }
   });
   d.addEventListener('click', e => { if (e.target === d) closeDlg(d); if (e.target.closest('[data-close]')) closeDlg(d); });
@@ -1338,18 +1485,19 @@ const sheetCur = () => editing ? editing.cur : prefill ? prefill.cur : S.ui.cur;
 function shortDate(d) { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString('en-GB', y === new Date().getFullYear() ? {day: 'numeric', month: 'short'} : {day: 'numeric', month: 'short', year: 'numeric'}); }
 // Category chips of the side: spend categories, or Refund plus the income categories.
 function fillCats(cur, keep) {
-  const list = side === 'in' ? [{id: REFUND, name: 'Refund', color: 'var(--accent)'}, ...icats(cur).map(c => ({id: c.id, name: c.name, color: 'var(--ok)'}))]
-    : side === 'inv' ? vcats(cur).map(c => ({id: c.id, name: c.name, color: 'var(--inv)'}))
-    : cats(cur).map(c => ({id: c.id, name: c.name, color: catColor(c)}));
-  if (keep && !list.some(c => c.id === keep)) list.push(side === 'in' ? {id: keep, name: icatName(cur, keep), color: 'var(--ok)'} : side === 'inv' ? {id: keep, name: vcatName(cur, keep), color: 'var(--inv)'} : {id: keep, name: catInfo(cur, keep).name, color: catColor(catInfo(cur, keep))});
-  F.cats.innerHTML = list.map(c => `<input type="radio" name="cat" id="fc_${esc(c.id)}" value="${esc(c.id)}"><label for="fc_${esc(c.id)}"><i class="sw" style="background:${c.color}"></i>${esc(c.name)}</label>`).join('');
+  const spendChip = c => ({id: c.id, name: c.name, color: catColor(c), icon: catIcon(c)});
+  const list = side === 'in' ? [{id: REFUND, name: 'Refund', color: 'var(--ok)', icon: 'undo'}, ...icats(cur).map(c => ({id: c.id, name: c.name, color: 'var(--ok)', icon: 'arrowIn'}))]
+    : side === 'inv' ? vcats(cur).map(c => ({id: c.id, name: c.name, color: 'var(--inv)', icon: 'trend'}))
+    : cats(cur).map(spendChip);
+  if (keep && !list.some(c => c.id === keep)) list.push(side === 'in' ? {id: keep, name: icatName(cur, keep), color: 'var(--ok)', icon: 'arrowIn'} : side === 'inv' ? {id: keep, name: vcatName(cur, keep), color: 'var(--inv)', icon: 'trend'} : spendChip(catInfo(cur, keep)));
+  F.cats.innerHTML = list.map(c => `<input type="radio" name="cat" id="fc_${esc(c.id)}" value="${esc(c.id)}"><label for="fc_${esc(c.id)}">${chipMark(c.color, c.icon, c.name)}${esc(c.name)}</label>`).join('');
 }
 // "Refund of": the tab's spends of the last 13 months, newest first, plus the linked one.
 function fillOf(cur, keep) {
   const from = shiftMonth(todayStr().slice(0, 7), -12);
   const list = live(cur).filter(e => kindOf(e) === 'spend' && e.date.slice(0, 7) >= from).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created).slice(0, 200);
   if (keep && S.entries[keep] && !list.some(e => e.id === keep)) list.unshift(S.entries[keep]);
-  F.of.innerHTML = '<option value="">No link</option>' + list.map(e => `<option value="${esc(e.id)}">${esc(shortDate(e.date))} · ${esc(e.title)} · ${esc(money(cur, e.amt))}${e.deleted ? ' (deleted)' : ''}</option>`).join('');
+  F.of.innerHTML = '<option value="">No link</option>' + list.map(e => `<option value="${esc(e.id)}">${esc(shortDate(e.date))} · ${esc(e.title)} · ${esc(money(cur, e.amt, {show: true}))}${e.deleted ? ' (deleted)' : ''}</option>`).join('');
   F.of.value = keep || '';
 }
 // What shows for the side and the chosen type.
@@ -1392,16 +1540,18 @@ function setSide(sd) {
   fillDatalists(cur); autoCat(); autoAcc(); sideUI();
 }
 // opt: {side: 'in', of: <spend id>} opens a refund for that spend (from its sheet or the Money due back card).
+// opt.copy: Add again (swipe right) fills a new entry from that one, dated today, not saved yet.
 function openEntry(entry, keepDate, pre, opt = {}) {
-  const cur = entry ? entry.cur : pre ? pre.cur : S.ui.cur;
-  editing = entry || null; catTouched = !!entry || !!pre; prefill = pre || null;
-  const src = entry || (pre && pre.last);
+  const cp = !entry && !pre && opt.copy;
+  const cur = entry ? entry.cur : pre ? pre.cur : cp ? cp.cur : S.ui.cur;
+  editing = entry || null; catTouched = !!entry || !!pre || !!cp; prefill = pre || null;
+  const src = entry || (pre && pre.last) || cp;
   side = src ? sideOf(src) : opt.side || 'out';
   const ofSp = opt.of && S.entries[opt.of];
   const isRefund = (src && src.kind === 'refund') || !!ofSp;
   $('#fSym').textContent = CURS[cur].sym;
   fillCats(cur, src && !isRefund ? src.cat : null);
-  F.rcats.innerHTML = cats(cur).map(c => `<input type="radio" name="rcat" id="fr2_${esc(c.id)}" value="${esc(c.id)}"><label for="fr2_${esc(c.id)}"><i class="sw" style="background:${catColor(c)}"></i>${esc(c.name)}</label>`).join('');
+  F.rcats.innerHTML = cats(cur).map(c => `<input type="radio" name="rcat" id="fr2_${esc(c.id)}" value="${esc(c.id)}"><label for="fr2_${esc(c.id)}">${chipMark(catColor(c), catIcon(c), c.name)}${esc(c.name)}</label>`).join('');
   const al = accts(cur).slice();
   if (entry && entry.acc && !al.some(a => a.id === entry.acc)) al.push({id: entry.acc, name: acctName(cur, entry.acc)});
   F.accs.innerHTML = al.map(a => `<input type="radio" name="acc" id="fa_${esc(a.id)}" value="${esc(a.id)}"><label for="fa_${esc(a.id)}">${esc(a.name)}</label>`).join('');
@@ -1412,12 +1562,13 @@ function openEntry(entry, keepDate, pre, opt = {}) {
   F.rep.innerHTML = REPEATS.map(([id, name]) => `<input type="radio" name="rep" id="fr_${id}" value="${id}"><label for="fr_${id}">${name}</label>`).join('');
   pick(F.rep, (entry && entry.rep) || 'off');
   if (pre) { const l = pre.last; accTouched = viaTouched = true; pick(F.accs, l.acc); pick(F.via, l.via); pick(F.rep, l.rep); }
+  if (cp) { accTouched = viaTouched = true; pick(F.accs, cp.acc); pick(F.via, cp.via); }
   fillDatalists(cur);
   F.amount.value = src ? String(src.amt / 100) : '';
   F.title.value = src ? src.title : ofSp ? `Refund · ${ofSp.title}` : '';
   F.place.value = src ? src.place || '' : '';
   F.note.value = entry ? entry.note || '' : '';
-  F.date.value = entry ? entry.date : pre ? pre.date : ofSp ? todayStr() : (keepDate || defaultDate());
+  F.date.value = entry ? entry.date : pre ? pre.date : ofSp || cp ? todayStr() : (keepDate || defaultDate());
   setCat(isRefund ? REFUND : src ? src.cat : null);
   if (ofSp) { catTouched = accTouched = true; }
   fillOf(cur, entry ? entry.of || '' : ofSp ? ofSp.id : '');
@@ -1425,6 +1576,7 @@ function openEntry(entry, keepDate, pre, opt = {}) {
   F.back.setAttribute('aria-checked', !!(entry && entry.back));
   $('#fCalc').textContent = ''; F.err.textContent = ''; $('#fAmountHint').hidden = !!F.amount.value;
   $('#fDelete').hidden = !entry; $('#fSaveMore').hidden = !!entry || !!pre;
+  $('#fAgain').hidden = !entry || entry.kind === 'refund';
   $('#fMore').open = !!((entry && (entry.rep || entry.back || entry.place || entry.note)) || pre);
   sideUI();
   syncDateChips();
@@ -1454,9 +1606,15 @@ F.back.addEventListener('click', () => { F.back.setAttribute('aria-checked', F.b
 F.note.addEventListener('input', moreSummary);
 // Add refund on a spend's sheet: the same sheet turns into a refund linked to it.
 $('#fRefund').addEventListener('click', () => { if (editing && kindOf(editing) === 'spend') openEntry(null, null, null, {side: 'in', of: editing.id}); });
+// At most two decimals after a point: a digit typed (or pasted) after the second one, at the end of a
+// "+" part, is dropped; the caret stays. A comma is left alone: parseAmount reads ",50" as decimals and
+// ",500" or "1,00,000" as thousands.
+const twoDec = s => s.replace(/(\.\d{2})\d+(?=$|\+)/g, '$1');
 F.amount.addEventListener('input', () => {
+  const was = F.amount.value, fixed = twoDec(was);
+  if (fixed !== was) { const pos = Math.max(0, (F.amount.selectionStart ?? was.length) - (was.length - fixed.length)); F.amount.value = fixed; F.amount.setSelectionRange(pos, pos); }
   const cur = sheetCur(); const v = parseAmount(F.amount.value);
-  $('#fCalc').textContent = F.amount.value.includes('+') && isFinite(v) ? '= ' + money(cur, v) : '';
+  $('#fCalc').textContent = F.amount.value.includes('+') && isFinite(v) ? '= ' + money(cur, v, {show: true}) : '';
   $('#fAmountHint').hidden = !!F.amount.value;
 });
 F.amount.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); F.title.focus(); } });
@@ -1477,7 +1635,7 @@ function saveEntry(again) {
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(F.date.value)) { F.err.textContent = 'Pick a date.'; return; }
   const got = sp ? backMap(cur, editing && editing.id)[sp.id] || 0 : 0;
-  if (sp && got + amt > sp.amt && !confirm(`Refunds for “${sp.title}” would come to ${money(cur, got + amt)}, more than the spend (${money(cur, sp.amt)}). Save anyway?`)) return;
+  if (sp && got + amt > sp.amt && !confirm(`Refunds for “${sp.title}” would come to ${money(cur, got + amt, {show: true})}, more than the spend (${money(cur, sp.amt, {show: true})}). Save anyway?`)) return;
   const now = Date.now();
   const title = F.title.value.trim() || F.place.value.trim() || (refund ? (sp ? `Refund · ${sp.title}` : 'Refund') : side === 'in' ? icatName(cur, cat) : side === 'inv' ? vcatName(cur, cat) : catInfo(cur, cat).name);
   const e = editing ? {...editing} : prefill ? {id: prefill.fixedId, cur, created: now, series: prefill.last.series} : {id: uid(), cur, created: now};
@@ -1495,7 +1653,7 @@ function saveEntry(again) {
   // a linked refund that covers the spend ends its "money due back"
   let paidBack = false;
   if (sp && sp.back && got + amt >= sp.amt) { const u = {...sp, updated: now}; delete u.back; S.entries[sp.id] = u; markDirty(sp.id); paidBack = true; }
-  if (!e.date.startsWith(S.ui.month)) { S.ui.month = e.date.slice(0, 7); S.ui.cat = null; }
+  if (!e.date.startsWith(S.ui.month) && !$('#searchDlg').open) { S.ui.month = e.date.slice(0, 7); S.ui.cat = null; }   // from search, Month stays where it was
   askPersist();
   changed();
   const what = `${money(cur, amt)} · ${title}${paidBack ? ` · ${sp.title} is paid back` : ''}${crossedBudget(cur, e.date, budBefore)}`;
@@ -1504,19 +1662,171 @@ function saveEntry(again) {
 }
 $('#entryForm').addEventListener('submit', e => { e.preventDefault(); saveEntry(false); });
 $('#fSaveMore').addEventListener('click', () => saveEntry(true));
-$('#fDelete').addEventListener('click', () => {
-  if (!editing) return;
-  const before = {...editing};
-  S.entries[editing.id] = {...editing, deleted: true, updated: Date.now()}; markDirty(editing.id);
-  closeDlg(F.dlg); changed();
+// Delete with Undo: from the edit sheet and from a left swipe.
+function delEntry(e) {
+  const before = {...e};
+  S.entries[e.id] = {...e, deleted: true, updated: Date.now()}; markDirty(e.id);
+  changed();
   toast(`Deleted ${before.title}`, 'Undo', () => { S.entries[before.id] = {...before, updated: Date.now()}; delete S.entries[before.id].deleted; markDirty(before.id); changed(); });
-});
+}
+$('#fDelete').addEventListener('click', () => { if (!editing) return; const e = editing; closeDlg(F.dlg); delEntry(e); });
+// Add again from the edit sheet: the same as a right swipe, for keyboard and screen-reader use
+$('#fAgain').addEventListener('click', () => { if (editing && editing.kind !== 'refund') openEntry(null, null, null, {copy: editing}); });
+
+/* ---------- swipe on an entry (since 1.10) ---------- */
+// Left past SWIPE px deletes (with Undo), right opens Add again. A move that starts vertical is left to
+// scrolling (touch-action: pan-y on the rows). Refunds have no right swipe. The edit sheet keeps Delete.
+const SWIPE = 96;
+function swipeable(box) {
+  let st = null, eaten = false;
+  const reset = (row, layer) => {
+    row.style.transform = ''; row.classList.remove('swiping');
+    const done = () => { if (layer) layer.remove(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 200);
+  };
+  box.addEventListener('pointerdown', e => {
+    if (st) return;   // a second finger doesn't take over a swipe
+    eaten = false;    // after a touch swipe no click comes, so the next tap opens as usual
+    const row = e.target.closest('.entry'); if (!row || (e.pointerType === 'mouse' && e.button)) return;
+    st = {row, x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId, right: row.dataset.k !== 'refund'};
+  });
+  box.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { st = null; return; }
+      if (Math.abs(dx) < 10) return;
+      st.on = true; st.row.setPointerCapture(e.pointerId); st.row.classList.add('swiping');
+      const L = st.layer = document.createElement('div');
+      L.className = 'swl'; L.setAttribute('aria-hidden', 'true');
+      L.style.top = st.row.offsetTop + 'px'; L.style.height = st.row.offsetHeight + 'px';
+      L.innerHTML = `<span class="again">${ic('copyPlus', 's')}Add again</span><span class="del">Delete${ic('trash', 's')}</span>`;
+      st.row.before(L);
+    }
+    st.dx = st.right ? dx : Math.min(0, dx);
+    st.row.style.transform = `translateX(${st.dx}px)`;
+    st.layer.dataset.side = st.dx < 0 ? 'del' : 'again';
+    st.layer.classList.toggle('go', Math.abs(st.dx) >= SWIPE);
+  });
+  const end = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const s = st; st = null;
+    if (!s.on) return;
+    eaten = true; setTimeout(() => { eaten = false; }, 400);   // the click that ends a swipe opens nothing
+    const entry = S.entries[s.row.dataset.id];
+    if (e.type === 'pointerup' && entry && Math.abs(s.dx) >= SWIPE) {
+      if (s.dx < 0) { s.layer.remove(); delEntry(entry); return; }
+      reset(s.row, s.layer); openEntry(null, null, null, {copy: entry}); return;
+    }
+    reset(s.row, s.layer);
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('click', e => { if (eaten && e.target.closest('.entry')) { e.stopPropagation(); e.preventDefault(); eaten = false; } }, true);
+}
+swipeable(view); swipeable($('#searchBody'));
 $('#addBtn').addEventListener('click', () => openEntry(null));
+
+/* ---------- search (since 1.10) ---------- */
+// Finds entries of the app's tab in every month by title, place and note (every word must match;
+// case and accents ignored) or by an exact amount, with filters. The query is never saved.
+const fold = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const SR_PAGE = 200;   // results shown at once; "Show more" adds as many again
+const SR = {q: '', type: '', cat: '', acc: '', per: '', limit: SR_PAGE};
+const SR_TYPES = [['', 'All types'], ['spend', 'Spends'], ['in', 'Money in'], ['inv', 'Invested']];
+const SR_PERS = [['', 'All time'], ['year', 'This year'], ['12m', 'Last 12 months']];
+function openSearch() {
+  Object.assign(SR, {q: '', type: '', cat: '', acc: '', per: '', limit: SR_PAGE});
+  $('#sQ').value = ''; $('#sQ').placeholder = `Search ${CURS[S.ui.cur].sym} entries`;
+  fillSearch(); openDlg($('#searchDlg')); setTimeout(() => $('#sQ').focus(), 30);
+}
+// Category filter options: [value, label, colour, icon]; the value names the side and the id.
+const srCats = cur => [...cats(cur).map(c => ['out:' + c.id, c.name, catColor(c), catIcon(c)]),
+  ['in:' + REFUND, 'Refund', 'var(--ok)', 'undo'], ...icats(cur).map(c => ['in:' + c.id, c.name, 'var(--ok)', 'arrowIn']),
+  ...vcats(cur).map(c => ['inv:' + c.id, c.name, 'var(--inv)', 'trend'])];
+function searchHits(cur) {
+  const q = SR.q.trim(), words = fold(q).split(/\s+/).filter(Boolean);
+  const amt = /^\d+([.,]\d{1,2})?$/.test(q) ? parseAmount(q) : NaN;
+  const t = todayStr(), from = SR.per === 'year' ? t.slice(0, 4) + '-01-01' : SR.per === '12m' ? shiftMonth(t.slice(0, 7), -11) + '-01' : '';
+  const ci = SR.cat.indexOf(':'), cs = SR.cat.slice(0, ci), cid = SR.cat.slice(ci + 1);
+  return live(cur).filter(e => {
+    const k = kindOf(e);
+    if (from && e.date < from) return false;
+    if (SR.type && (SR.type === 'spend' ? k !== 'spend' : SR.type === 'in' ? sideOf(e) !== 'in' : k !== 'invest')) return false;
+    if (cs === 'out' && !(isOut(e) && e.cat === cid)) return false;
+    if (cs === 'in' && !(cid === REFUND ? k === 'refund' : k === 'income' && e.cat === cid)) return false;
+    if (cs === 'inv' && !(k === 'invest' && e.cat === cid)) return false;
+    if (SR.acc && e.acc !== SR.acc) return false;
+    if (!words.length || e.amt === amt) return true;
+    const hay = fold(`${e.title} ${e.place || ''} ${e.note || ''}`);
+    return words.every(w => hay.includes(w));
+  }).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+}
+// esc() with each match of `re` in <mark>
+function hl(s, re) {
+  s = String(s ?? ''); if (!re) return esc(s);
+  let out = '', last = 0;
+  s.replace(re, (m, off) => { out += esc(s.slice(last, off)) + `<mark>${esc(m)}</mark>`; last = off + m.length; return m; });
+  return out + esc(s.slice(last));
+}
+function fillSearch() {
+  const cur = S.ui.cur, body = $('#searchBody'), q = SR.q.trim(), filters = SR.type || SR.cat || SR.acc || SR.per;
+  const catOpt = SR.cat && srCats(cur).find(o => o[0] === SR.cat);
+  const NAMES = {type: 'type', cat: 'category', acc: 'account', per: 'period'};
+  const chip = (f, label, set, lead = '') => set
+    ? `<span class="fchip on"><button type="button" data-f="${f}">${lead}${esc(label)}</button><button type="button" data-fx="${f}" aria-label="Clear the ${NAMES[f]} filter">${ic('close', 'xs')}</button></span>`
+    : `<span class="fchip"><button type="button" data-f="${f}">${esc(label)}${ic('down', 'xs')}</button></span>`;
+  $('#sChips').innerHTML = chip('type', SR.type ? SR_TYPES.find(o => o[0] === SR.type)[1] : 'Type', !!SR.type)
+    + chip('cat', catOpt ? catOpt[1] : 'Category', !!catOpt, catOpt ? chipMark(catOpt[2], catOpt[3], catOpt[1]) : '')
+    + chip('acc', SR.acc ? acctName(cur, SR.acc) : 'Account', !!SR.acc)
+    + chip('per', SR.per ? SR_PERS.find(o => o[0] === SR.per)[1] : 'All time', !!SR.per);
+  $('#sClear').hidden = !SR.q;
+  if (!q && !filters) { body.innerHTML = `<div class="empty sempty">${disc('var(--accent)', 'search')}<b>Find any entry</b>Search titles, places, notes or an amount, in every month of the ${CURS[cur].sym} ${cur} tab.<small>Nothing you type here is saved.</small></div>`; return; }
+  const hits = searchHits(cur);
+  if (!hits.length) { body.innerHTML = `<div class="empty sempty" role="status"><b>No entries match</b>${filters ? '<button type="button" class="btn" data-act="sclear" style="margin-top:12px">Clear filters</button>' : 'Try another word or an amount.'}</div>`; return; }
+  const outs = hits.filter(isOut), inc = incomeOf(hits), inv = investOf(hits);
+  const total = [`${hits.length} ${hits.length === 1 ? 'entry' : 'entries'}`, outs.length ? `${minus(cur, net(outs))} spent` : '', inc ? `+${money(cur, inc)} in` : '', inv ? `${money(cur, inv)} invested` : ''].filter(Boolean).join(' · ');
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  const re = words.length ? new RegExp(words.map(escRe).join('|'), 'gi') : null;
+  const mk = s => hl(s, re), back = backMap(cur), months = {};
+  hits.slice(0, SR.limit).forEach(e => { (months[e.date.slice(0, 7)] = months[e.date.slice(0, 7)] || []).push(e); });
+  body.innerHTML = `<p class="stotal num" role="status"><b>${total}</b></p>`
+    + Object.keys(months).map(m => `<div class="day"><div class="dayhead"><span>${monthName(m)}</span><span class="num">${sumLabel(cur, months[m])}</span></div><div class="daybox">${months[m].map(e => entryRow(cur, e, back, {date: true, mk})).join('')}</div></div>`).join('')
+    + (hits.length > SR.limit ? `<div class="tools"><button type="button" class="btn block" data-act="smore">Show ${Math.min(SR_PAGE, hits.length - SR.limit)} more</button></div>` : '');
+}
+// A filter chip opens a small sheet with its choices.
+function pickFilter(f) {
+  const cur = S.ui.cur;
+  const opts = f === 'type' ? SR_TYPES : f === 'per' ? SR_PERS : f === 'acc' ? [['', 'All accounts'], ...accts(cur).map(a => [a.id, a.name])] : [['', 'All categories'], ...srCats(cur)];
+  $('#pickTitle').textContent = {type: 'Type', cat: 'Category', acc: 'Account', per: 'Period'}[f];
+  $('#pickBody').innerHTML = `<div class="card rows">${opts.map(([v, l, color, icon], i) => `<button type="button" class="r" data-i="${i}" aria-pressed="${v === SR[f]}">${color ? disc(color, icon, l, true) : ''}<span class="t"><b>${esc(l)}</b></span></button>`).join('')}</div>`;
+  $('#pickBody').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; SR[f] = opts[+b.dataset.i][0]; SR.limit = SR_PAGE; closeDlg($('#pickDlg')); fillSearch(); $(`#sChips [data-f=${f}]`).focus(); };
+  openDlg($('#pickDlg'));
+}
+$('#searchBtn').addEventListener('click', openSearch);
+let sqT;
+$('#sQ').addEventListener('input', () => { clearTimeout(sqT); sqT = setTimeout(() => { SR.q = $('#sQ').value; SR.limit = SR_PAGE; fillSearch(); }, 120); });
+$('#sQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });   // Enter closes the keyboard
+$('#sClear').addEventListener('click', () => { $('#sQ').value = SR.q = ''; fillSearch(); $('#sQ').focus(); });
+$('#sChips').addEventListener('click', e => {
+  const x = e.target.closest('[data-fx]'); if (x) { const f = x.dataset.fx; SR[f] = ''; SR.limit = SR_PAGE; fillSearch(); $(`#sChips [data-f=${f}]`).focus(); return; }
+  const b = e.target.closest('[data-f]'); if (b) pickFilter(b.dataset.f);
+});
+$('#searchBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'edit') openEntry(S.entries[b.dataset.id]);
+  else if (b.dataset.act === 'smore') { SR.limit += SR_PAGE; fillSearch(); }
+  else if (b.dataset.act === 'sclear') { Object.assign(SR, {type: '', cat: '', acc: '', per: '', limit: SR_PAGE}); fillSearch(); $('#sQ').focus(); }
+});
+$('#searchDlg').addEventListener('close', () => { clearTimeout(sqT); $('#searchBody').innerHTML = ''; $('#sQ').value = SR.q = ''; });
 
 /* ---------- toast ---------- */
 let toastT;
+// The toast lives in the top open sheet or page (or the body), so it shows over it and Undo stays
+// tappable: everything outside a modal dialog is inert.
+const toastHost = () => dlgStack[dlgStack.length - 1] || document.body;
 function toast(msg, actLabel, act) {
   const t = $('#toast'), b = $('#toastAct');
+  if (t.parentElement !== toastHost()) toastHost().append(t);
   $('#toastMsg').textContent = msg;
   b.hidden = !actLabel; b.textContent = actLabel || '';
   b.onclick = () => { t.classList.remove('show'); act && act(); };
@@ -1932,7 +2242,7 @@ const LISTS = {
   accs: {title: 'Accounts', key: 'accts', one: 'account', add: 'Add account or card', disc: (c, sm) => disc('var(--accent)', 'card', '', sm), id: 'sAccs',
     hint: 'Shown as “Paid from” when you add a spend, and as “Paid into” for money in.'},
   icats: {title: 'Money in types', key: 'icats', one: 'money in type', add: 'Add money in type', disc: (c, sm) => disc('var(--ok)', 'arrowIn', '', sm), id: 'sIcats',
-    hint: 'Types of income under Money in. Refund is always there: it takes money off a spend category instead.'},
+    hint: 'Types of income under Money in. They count as Money in and in Net, never against a spend category.'},
   vcats: {title: 'Investments', key: 'vcats', one: 'investment type', add: 'Add investment type', disc: (c, sm) => disc('var(--inv)', 'trend', '', sm), id: 'sVcats',
     hint: 'Money put into SIPs, savings plans or deposits. It is not counted as spent and not in budgets; Net takes it off.'}
 };
@@ -1955,11 +2265,12 @@ function fillPage() {
     const L = LISTS[kind], counts = useCounts(cur, kind);
     $('#pageTitle').innerHTML = L.title + tab;
     body.innerHTML = `${kind === 'vcats' ? `<div class="label"><span>Monthly target</span></div><div class="card rows budrow"><div class="r"><span class="t"><b>Every month</b><span>Empty means no target</span></span><input class="inp num" id="sVtarget" inputmode="decimal" autocomplete="off" value="${budStr(S.vcats[cur].target)}" placeholder="None" aria-label="Monthly investment target"></div></div><div class="label"><span>Types</span></div>` : ''}
-      <div class="card rows${kind === 'vcats' ? '' : '" style="margin-top:8px'}" id="${L.id}">${listOf(kind, cur).map((c, i) => `<button class="r" data-i="${i}">${L.disc(c)}<span class="t"><b>${esc(c.name)}</b><span>${counts[c.id] ? `${counts[c.id]} ${counts[c.id] === 1 ? 'entry' : 'entries'}` : 'Not used'}</span></span>${ic('next', 'chev')}</button>`).join('')}
+      <div class="card rows${kind === 'vcats' ? '' : '" style="margin-top:8px'}" id="${L.id}">${kind === 'icats' ? `<button class="r" id="sRefundRow">${disc('var(--ok)', 'undo')}<span class="t"><b>Refund</b><span>Built in · takes money off a spend</span></span>${ic('lock', 's chev')}</button>` : ''}${listOf(kind, cur).map((c, i) => `<button class="r" data-i="${i}">${L.disc(c)}<span class="t"><b>${esc(c.name)}</b><span>${counts[c.id] ? `${counts[c.id]} ${counts[c.id] === 1 ? 'entry' : 'entries'}` : 'Not used'}</span></span>${ic('next', 'chev')}</button>`).join('')}
         <button class="r" data-add><span class="ico">${ic('plus')}</span><span class="t"><b style="color:var(--accent)">${L.add}</b></span></button></div>
       <p class="hint" style="margin:10px 4px">${L.hint}</p>`;
     $$(`#${L.id} [data-i]`, body).forEach(b => b.addEventListener('click', () => openItem(kind, +b.dataset.i)));
     $(`#${L.id} [data-add]`, body).addEventListener('click', () => openItem(kind, -1));
+    const rr = $('#sRefundRow', body); if (rr) rr.addEventListener('click', () => toast('Refund is built in. Open the spend and tap Add refund.'));
     const t = $('#sVtarget', body); if (t) t.addEventListener('change', () => setAmount(t, S.vcats[cur], 'target', () => touchList('vcats', cur)));
   } else if (kind === 'buds') {
     $('#pageTitle').innerHTML = 'Budgets' + tab;
@@ -2020,6 +2331,8 @@ function bindPass(body) {
 
 // The small sheet over Settings: one item of a list (rename, remove, add), the device name, Delete all data.
 let itemSubmit = null;
+// the first colour slot no category of the list uses, else 0 (grey)
+function nextSlot(list) { const used = new Set(list.map(x => x.slot)); for (let s = 1; s <= 11; s++) if (!used.has(s)) return s; return 0; }
 function openItem(kind, i) {
   const cur = pageCur, body = $('#itemBody'), foot = $('#itemFoot'), close = '<button type="button" class="btn" data-close>Cancel</button>';
   $('#itemDisc').innerHTML = ''; itemSubmit = null;
@@ -2046,13 +2359,26 @@ function openItem(kind, i) {
     const L = LISTS[kind], list = listOf(kind, cur), c = i >= 0 ? list[i] : null, used = c ? useCounts(cur, kind)[c.id] || 0 : 0;
     $('#itemTitle').textContent = c ? c.name : L.add;
     if (c) $('#itemDisc').innerHTML = L.disc(c, true);
+    // categories: the icon picker; a change saves at once on a category, on Add for a new one
+    let icon = c ? catIcon(c) || 'letter' : 'letter';
+    const color = c ? catColor(c) : catColor({slot: nextSlot(list)});
+    const picker = kind === 'cats' ? `<div class="field"><span class="flabel" id="iIconLbl">Icon</span><div class="igrid" role="radiogroup" aria-labelledby="iIconLbl" style="--c:${color}">${PICK_ICONS.map(([n, label]) => `<input type="radio" name="iIcon" id="ii_${n}" value="${n}"${icon === n ? ' checked' : ''}><label for="ii_${n}" title="${label}">${ic(n)}<span class="sr">${label}</span></label>`).join('')}</div>
+      <button type="button" class="btn ghost" id="iLetter" style="min-height:40px;padding:0 2px;margin-top:6px;color:var(--accent)" aria-pressed="${icon === 'letter'}">Use the first letter</button></div>` : '';
     const bud = kind === 'cats' && c ? (c.budget > 0 ? `${money(cur, c.budget, {round: true})} ${c.per === 'y' ? 'a year' : 'a month'}` : 'None') : '';
     body.innerHTML = `<div class="field"><label for="iName">Name</label><input class="inp" id="iName" value="${c ? esc(c.name) : ''}" autocomplete="off" placeholder="${c ? '' : 'New ' + L.one}"></div>
+      ${picker}
       ${bud ? `<div class="kv" style="padding:4px 2px"><span>Budget</span><span>${bud} · <button type="button" class="btn ghost" id="iBud" style="min-height:0;padding:0;color:var(--accent)">Change in Budgets</button></span></div>` : ''}
       ${used ? `<div class="banner info">${ic('info', 's')}<span>Used by ${used} ${used === 1 ? 'entry' : 'entries'}, so it can be renamed but not removed.</span></div>` : ''}
       <div class="err" id="iErr" role="alert"></div>`;
     foot.innerHTML = c ? `<button type="button" class="btn danger" id="iDel"${used ? ' disabled' : ''}>Remove</button><span class="spacer"></span><button type="submit" class="btn primary">Done</button>`
       : `<span class="spacer"></span>${close}<button type="submit" class="btn primary">Add</button>`;
+    const setIcon = n => {
+      icon = n; $$('[name=iIcon]', body).forEach(r => { r.checked = r.value === n; }); $('#iLetter', body).setAttribute('aria-pressed', n === 'letter');
+      if (!c) return;
+      if (n === 'letter' && !CAT_ICON[c.id]) delete c.icon; else c.icon = n;   // a letter is the default of an added category
+      $('#itemDisc').innerHTML = L.disc(c, true); touchList(L.key, cur); fillPage();
+    };
+    if (picker) { $('.igrid', body).addEventListener('change', e => setIcon(e.target.value)); $('#iLetter', body).onclick = () => setIcon('letter'); }
     const b = $('#iBud', body); if (b) b.onclick = () => { closeDlg($('#itemDlg')); pageKind = 'buds'; fillPage(); };   // the page under the sheet turns into Budgets
     const del = $('#iDel', foot); if (del) del.onclick = () => {
       if (used || !confirm(`Remove ${L.one} “${c.name}”?`)) return;
@@ -2065,7 +2391,7 @@ function openItem(kind, i) {
       else {
         let id = slug(name); while ((kind === 'icats' && id === slug(REFUND)) || list.some(x => x.id === id)) id += '-2';
         const n = {id, name};
-        if (kind === 'cats') { const usedSlots = new Set(list.map(x => x.slot)); n.slot = 0; for (let s = 1; s <= 11; s++) if (!usedSlots.has(s)) { n.slot = s; break; } }
+        if (kind === 'cats') { n.slot = nextSlot(list); if (icon !== 'letter') n.icon = icon; }
         list.push(n);
       }
       closeDlg($('#itemDlg')); touchList(L.key, cur); fillPage();
@@ -2101,6 +2427,23 @@ async function wipeAll() {
   return files;
 }
 
+// v1.10: a Gifts category in each tab, before Misc, colour slot 9 when free. It runs after the first
+// read of the sync folder, so the other devices' category edits are merged first. The list then gets a
+// new `updated`, so it syncs and an older list from a 1.9 device doesn't take Gifts away again.
+function addGifts() {
+  if (S.ui.v110) return;
+  let added = false;
+  for (const cur of Object.keys(CURS)) {
+    const list = cats(cur);
+    if (list.some(c => c.id === 'gifts')) continue;
+    added = true;
+    const mi = list.findIndex(c => c.id === 'misc'), c = {id: 'gifts', name: 'Gifts', slot: list.some(x => x.slot === 9) ? nextSlot(list) : 9};
+    if (mi >= 0) list.splice(mi, 0, c); else list.push(c);
+    S.cats[cur].updated = Date.now(); markDirty('cats:' + cur);
+  }
+  S.ui.v110 = true;
+  if (added) changed(); else save();
+}
 function applyTheme() {
   const t = S.ui.theme;
   if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
@@ -2267,7 +2610,8 @@ function askPersist() { if (persistAsked || !navigator.storage || !navigator.sto
   refreshEnv();
   const q = new URLSearchParams(location.search);
   if (q.has('add')) { if (q.get('add') === 'inr' || q.get('add') === 'eur') S.ui.cur = q.get('add').toUpperCase(); history.replaceState(null, '', location.pathname); render(); openEntry(null); }
-  initFolder().catch(e => console.warn('Folder', e));
+  else if (q.has('search')) { history.replaceState(null, '', location.pathname); openSearch(); }
+  initFolder().catch(e => console.warn('Folder', e)).finally(addGifts);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
 })();
 window.__spends = {get state() { return S; }, get keyed() { return !!crypt; }, mergeData, exportData, parseAmount, suggestCat};

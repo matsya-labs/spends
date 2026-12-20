@@ -17,6 +17,7 @@
   ],
   "shortcuts": [
     { "name": "Add € spend", "short_name": "Add €", "url": "./?add=eur", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Add ₹ spend", "short_name": "Add ₹", "url": "./?add=inr", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "Add ₹ spend", "short_name": "Add ₹", "url": "./?add=inr", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Search entries", "short_name": "Search", "url": "./?search", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
