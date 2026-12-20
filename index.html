@@ -20,7 +20,7 @@
   --danger:var(--ml-danger);--ok:var(--ml-success);--inv:var(--ml-info);--warnbg:var(--ml-warn-soft);--warnink:var(--ml-warn);
   --c0:var(--ml-gray-400);--c1:var(--ml-cat-1);--c2:var(--ml-cat-2);--c3:var(--ml-cat-3);--c4:var(--ml-cat-4);--c5:var(--ml-cat-5);--c6:var(--ml-cat-6);
   --c7:var(--ml-cat-7);--c8:var(--ml-cat-8);--c9:var(--ml-cat-9);--c10:var(--ml-cat-10);--c11:var(--ml-cat-11);
-  --shadow:0 1px 2px var(--ml-shadow);--segsel:var(--ml-surface);
+  --segsel:var(--ml-surface);--soft:var(--ml-bg-hover);
 }
 @media (prefers-color-scheme: dark){
   :root:where(:not([data-theme="light"])){
@@ -33,96 +33,181 @@
   --accent-ink:var(--ml-violet-950);--segsel:var(--ml-gray-700);--c0:var(--ml-gray-500);
 }
 *{box-sizing:border-box}
-:root{--maxw:720px}
+/* Shape and motion (item 12, from the Famtree tokens): radius 12 inputs, 14 tiles, 20 cards, 28 sheets (decisions.md); e1 cards, e2 bars and Add, e3 sheets; 120/200/320 ms */
+:root{--maxw:720px;--gut:16px;--bar:56px;--tab:68px;--e1:0 1px 2px var(--ml-shadow);--e2:0 6px 18px -4px var(--ml-shadow);--e3:0 -10px 30px -10px var(--ml-shadow);--t1:.12s;--t2:.2s;--t3:.32s}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 12px calc(96px + env(safe-area-inset-bottom))}
-header.top{position:sticky;top:0;z-index:5;background:var(--page);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
-.top-inner{max-width:calc(var(--maxw) - 24px);margin:0 auto}
-.titlebar{display:flex;align-items:center;gap:8px;min-height:44px}
-.titlebar h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em;flex:1}
-.iconbtn{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink)}
-.iconbtn:hover{background:var(--wash)}
-.iconbtn svg{width:22px;height:22px}
-.badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;line-height:18px;text-align:center}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.seg{display:inline-flex;background:var(--track);border-radius:11px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;border-radius:8px;padding:7px 14px;font-weight:600;color:var(--ink2);min-height:36px}
-.seg button[aria-selected="true"]{background:var(--segsel);color:var(--ink);box-shadow:var(--shadow)}
-.seg.cur{flex:1}
-.seg.cur button{flex:1}
-.nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
-.nav h2{margin:0;font-size:17px;font-weight:650}
-.card{background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:16px;margin:10px 0}
-.card h3{margin:0 0 10px;font-size:13px;font-weight:650;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
-.label{color:var(--ink2);font-size:13px}
-.big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
-.sub{color:var(--ink2);font-size:13px}
 .num{font-variant-numeric:tabular-nums}
-.warn{display:flex;align-items:center;gap:10px;background:var(--warnbg);color:var(--warnink);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
-.warn button{margin-left:auto;border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline}
-.catrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 6px;border-radius:10px}
-.catrow:hover{background:var(--wash)}
-.catrow[aria-pressed="true"]{background:var(--wash)}
-.catrow .nm{display:flex;align-items:center;gap:8px;font-weight:550}
-.catrow .amt{font-weight:600;font-variant-numeric:tabular-nums}
-.catrow .amt small{color:var(--ink2);font-weight:500;margin-left:6px;display:inline-block;min-width:34px;text-align:right}
-.bar{grid-column:1/-1;height:8px;background:var(--track);border-radius:4px;overflow:hidden}
-.bar span{display:block;height:100%;border-radius:4px}
-.sw{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
-.places{display:flex;flex-wrap:wrap;gap:6px}
-.pill{display:inline-flex;gap:6px;align-items:center;background:var(--track);border-radius:999px;padding:5px 11px;font-size:13px}
-.pill b{font-weight:600}
-.listhead{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 4px}
-.listhead h3{margin:0;font-size:13px;font-weight:650;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
-.filterchip{border:0;background:var(--wash);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600}
-.day{margin-top:8px}
-.dayhead{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px;padding:8px 6px 4px;font-weight:600}
-.entry{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--surface);text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
-.day .entry:first-of-type{border-top-left-radius:12px;border-top-right-radius:12px}
-.day .entry:last-of-type{border-bottom-left-radius:12px;border-bottom-right-radius:12px;border-bottom:0}
-.entry:hover{background:var(--wash)}
-.entry .t{flex:1;min-width:0}
-.entry .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.entry .t .s{color:var(--ink2);font-size:13px}
-.entry .a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.daybox{border:1px solid var(--ring);border-radius:12px;overflow:hidden}
-.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.cardhead h3{margin:0}
-.due{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-.due:first-of-type{border-top:0}
-.due .t{flex:1;min-width:0}
-.due .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.due .t .s{color:var(--ink2);font-size:13px}
-.mini.add{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.iconbtn.skip{width:36px;height:36px;color:var(--ink2)}
-.iconbtn.skip svg{width:18px;height:18px}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.s{width:18px;height:18px}.ic.xs{width:14px;height:14px;vertical-align:-2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the Matsya mark (brand file), coloured by the theme through a mask */
+.mark{display:inline-block;flex:none;width:24px;height:24px;background:var(--accent);-webkit-mask:url(matsya-mark.svg) center/contain no-repeat;mask:url(matsya-mark.svg) center/contain no-repeat}
+/* shell: app bar, slim summary, bottom bar, Add button */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--gut) calc(var(--tab) + 104px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:5;background:var(--page);padding-top:env(safe-area-inset-top)}
+.appbar{max-width:var(--maxw);margin:0 auto;height:var(--bar);display:flex;align-items:center;gap:8px;padding:0 6px 0 var(--gut)}
+.appbar .logo{width:28px;height:28px;border-radius:8px;flex:none}
+.appbar h1{flex:1;margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:999px;background:transparent;color:var(--ink)}
+.iconbtn:hover{background:var(--soft)}
+.iconbtn .ic{width:22px;height:22px}
+.badge{position:absolute;top:3px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ml-warn-solid);color:var(--ml-on-warn);font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.cdot{position:absolute;top:9px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--page)}
+.stick{max-width:var(--maxw);margin:0 auto;height:44px;display:flex;align-items:center;gap:10px;padding:0 var(--gut);font-size:13.5px;color:var(--ink2);border-bottom:1px solid var(--line)}
+.stick b{color:var(--ink);font-weight:650}
+.stick .bud{flex:1;grid-column:auto}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--e2);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .row{max-width:var(--maxw);margin:0 auto;display:flex;height:var(--tab)}
+.tabbar button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.tabbar button>span{width:60px;height:30px;border-radius:999px;display:grid;place-items:center;transition:background var(--t2)}
+.tabbar button[aria-selected="true"]{color:var(--ink)}
+.tabbar button[aria-selected="true"]>span{background:var(--wash);color:var(--accent)}
+.fab{position:fixed;right:max(var(--gut),calc(50vw - var(--maxw) / 2 + var(--gut)));bottom:calc(var(--tab) + 14px + env(safe-area-inset-bottom));height:56px;padding:0 22px 0 18px;border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);box-shadow:var(--e2);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;z-index:6;transition:padding var(--t2)}
+.fab .ic{width:24px;height:24px;stroke-width:2.4}
+.fab.small{padding:0 16px}.fab.small .lbl{display:none}
+/* page parts */
+.nav{display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -10px}
+.nav h2{margin:0;font-size:18px;font-weight:700}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:20px;padding:16px;margin:12px 0;box-shadow:var(--e1)}
+.card h3{margin:0 0 10px;font-size:15px;font-weight:650}
+.label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;margin:20px 4px 8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.label .seg,.label .filterchip{text-transform:none;letter-spacing:0}
+.k{font-size:13.5px;color:var(--ink2)}
+.big{font-size:34px;line-height:40px;font-weight:750;letter-spacing:-.02em}
+.sub{color:var(--ink2);font-size:13px}
+.hint{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.err{color:var(--danger);font-size:13px;margin-top:6px}
+.err:empty{display:none}
+.caption{color:var(--ink2);font-size:12px;margin-top:8px}
 .empty{text-align:center;color:var(--ink2);padding:28px 12px}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px}
-.btn:hover{background:var(--wash)}
+.in{color:var(--ok)}.inv{color:var(--inv)}
+.over{color:var(--danger);font-weight:650}
+/* the Spent card */
+.sum{padding:14px 16px}
+.sum .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sum .right{text-align:right;font-size:13.5px;color:var(--ink2);line-height:1.35;flex:none}
+.sum .right b{color:var(--ink);font-size:15px;font-weight:650}
+.sum .right b.over{color:var(--danger)}
+.sum .bud{margin-top:10px}
+.sum .sub{margin-top:2px}
+.split{display:flex;gap:18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.split span{display:flex;flex-direction:column}
+.split b{font-size:15px;font-weight:650;color:var(--ink)}
+.split b.in{color:var(--ok)}.split b.inv{color:var(--inv)}
+.goal{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);margin:2px 0 6px}
+.goal b{color:var(--ink);font-weight:650}
+/* chips under the Spent card: each opens a sheet */
+.qrow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.qchip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink)}
+.qchip:hover{background:var(--soft)}
+.qchip .ic{width:16px;height:16px}
+.qchip.due{background:var(--warnbg);border-color:transparent}
+.qchip.due .ic{color:var(--warnink)}
+.qchip.over{background:var(--ml-danger-soft);border-color:transparent;color:var(--danger)}
+.filterchip{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--wash);color:var(--ml-highlight-text);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
+/* rows: entries, settings, lists */
+.rows{padding:0;overflow:hidden}
+.r,.entry{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:transparent;text-align:left;color:inherit;font:inherit;transition:background var(--t1)}
+button.r:hover,.entry:hover{background:var(--soft)}
+.r+.r,.entry+.entry{border-top:1px solid var(--line)}
+.r .t,.entry .t{flex:1;min-width:0}
+.r .t>b,.entry .t>div:first-child{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .t>span,.entry .t .s{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .a{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chev{color:var(--ink2);flex:none}
+.disc{--c:var(--c0);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-weight:700;font-size:16px;line-height:1}
+.disc .ic{width:20px;height:20px}
+.disc[data-l]::before{content:attr(data-l)}
+.disc.sm{width:32px;height:32px;font-size:14px}.disc.sm .ic{width:17px;height:17px}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--wash);color:var(--accent)}
+.ico.danger{background:var(--ml-danger-soft);color:var(--danger)}
+.ic.danger{color:var(--danger)}
+.day{margin-top:14px}
+.dayhead{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px;padding:0 6px 7px;font-weight:650}
+.daybox{background:var(--surface);border:1px solid var(--ring);border-radius:20px;overflow:hidden}
+/* buttons and controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:650;min-height:44px}
+.btn:hover{background:var(--soft)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.07)}
 .btn.danger{color:var(--danger)}
-.btn.danger.strong{border-color:var(--danger)}
+.btn.danger.strong{background:var(--ml-danger-solid);border-color:var(--ml-danger-solid);color:var(--ml-on-danger)}
+.btn.ghost{border-color:transparent;background:transparent}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5;cursor:default}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.fab{position:fixed;right:max(18px,calc(50vw - var(--maxw) / 2 - 80px));bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 20px var(--ml-shadow);display:grid;place-items:center;z-index:6}
-.fab svg{width:28px;height:28px}
-/* chart */
+.btn .ic{width:18px;height:18px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tools.col{flex-direction:column}
+.dlgfoot .spacer,.tools .spacer{flex:1}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;min-height:38px}
+.mini[aria-pressed="true"]{border-color:var(--accent);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
+.mini.add{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg{display:inline-flex;background:var(--track);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-weight:600;color:var(--ink2);min-height:36px;white-space:nowrap}
+.seg button[aria-selected="true"]{background:var(--segsel);color:var(--ink);box-shadow:var(--e1)}
+.seg.sm button{min-height:30px;padding:4px 11px;font-size:13px}
+.seg.full{display:flex}.seg.full button{flex:1}
+.switch{position:relative;width:52px;height:32px;flex:none;border:0;border-radius:999px;background:var(--ml-border-strong);transition:background var(--t2);padding:0}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--ml-gray-0);transition:transform var(--t2)}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;font-size:14px;margin:12px 0}
+.banner>.ic{margin-top:1px}
+.banner>div,.banner>span{flex:1;min-width:0}
+.banner button{border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline;padding:0 0 0 4px;flex:none}
+.banner.info{background:var(--ml-info-soft)}.banner.info>.ic{color:var(--inv)}
+.banner.warn{background:var(--warnbg)}.banner.warn>.ic{color:var(--warnink)}
+.banner.ok{background:var(--ml-success-soft);color:var(--ok);font-weight:600}
+.banner.ok small{display:block;font-weight:400}
+.banner.danger{background:var(--ml-danger-soft)}.banner.danger>.ic{color:var(--danger)}
+.result{background:var(--wash);border-radius:14px;padding:10px 12px;margin:12px 0;font-size:14px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;font-size:14px}
+.kv span:first-child{color:var(--ink2)}
+.kv span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
+.kv+.kv{border-top:1px solid var(--line)}
+.state{display:flex;gap:14px;align-items:center}
+.state .disc{width:52px;height:52px}
+.state b{font-size:18px}
+/* breakdown rows, budget bars */
+.catrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;width:100%;border:0;background:transparent;text-align:left;padding:9px 6px;border-radius:12px;color:inherit}
+.catrow:hover{background:var(--soft)}
+.catrow[aria-pressed="true"]{background:var(--wash)}
+.catrow .nm{display:flex;align-items:center;gap:10px;font-weight:600;min-width:0}
+.catrow .amt{font-weight:650;font-variant-numeric:tabular-nums;align-self:center}
+.catrow .amt small{color:var(--ink2);font-weight:500;margin-left:6px;display:inline-block;min-width:34px;text-align:right}
+.catrow.static{cursor:default}.catrow.static:hover{background:transparent}
+.bar{grid-column:1/-1;height:8px;background:var(--track);border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:4px}
+.bud{grid-column:1/-1;position:relative;display:block;height:8px;background:var(--track);border-radius:4px}
+.bud>span{display:block;height:100%;border-radius:4px}
+.bud>i{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--ink2);border-radius:1px}
+.sw{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
+.strip{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;margin:4px 0 8px}
+.strip i{display:block;height:100%}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;height:36px;padding:0 13px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.tabs button[aria-selected="true"]{background:var(--wash);border-color:transparent;color:var(--ml-highlight-text)}
+.places{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--track);border-radius:999px;padding:6px 12px;font-size:13px}
+.pill b{font-weight:650}
+/* year chart and grid */
 .chart{position:relative}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart .tick{fill:var(--ink2);font-size:11px;font-variant-numeric:tabular-nums}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .chart .base{stroke:var(--axis);stroke-width:1}
 .chart .barm{fill:var(--accent);pointer-events:none}
+.chart .barm.now{opacity:.55}
 .chart .hit{fill:transparent;cursor:pointer;outline:none}
 .chart .hit:hover+.barm,.chart .hit:focus-visible+.barm{filter:brightness(1.15)}
-.chart .hl{fill:var(--wash)}
+.chart .incl{fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:4 4;pointer-events:none}
+.chart .incd{fill:var(--ok);pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .1s}
 .tip b{font-weight:700}
 .gridwrap{overflow-x:auto;margin:0 -16px;padding:0 16px}
@@ -130,160 +215,137 @@ table.grid{border-collapse:separate;border-spacing:0;font-size:13px;font-variant
 table.grid th,table.grid td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 table.grid th{color:var(--ink2);font-weight:600;font-size:12px}
 table.grid th:first-child,table.grid td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
-table.grid td.c{cursor:pointer;border-radius:4px}
+table.grid td.c{cursor:pointer;border-radius:6px}
 table.grid td.c:hover{outline:1px solid var(--accent);outline-offset:-1px}
 table.grid tfoot td{font-weight:700;border-bottom:0}
 table.grid td.tot{font-weight:650}
-.caption{color:var(--ink2);font-size:12px;margin-top:8px}
-/* dialogs */
-dialog{border:0;padding:0;background:var(--surface);color:var(--ink);border-radius:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 10px 40px var(--ml-shadow)}
+/* dialogs: sheets from the bottom on phones, pages over the whole screen */
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);border-radius:24px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:var(--e3)}
 dialog::backdrop{background:var(--ml-backdrop)}
 @media (max-width:600px){
-  dialog.sheet{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:20px 20px 0 0;max-height:94dvh}
+  dialog.sheet{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:28px 28px 0 0;max-height:94dvh}
+  dialog.sheet>.dlg::before{content:"";display:block;flex:none;width:36px;height:4px;border-radius:2px;background:var(--ml-border-strong);margin:8px auto 0}
+  dialog.sheet[open]{animation:sheetin var(--t3) ease}
 }
+dialog.page{margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;background:var(--page);box-shadow:none}
+dialog.page[open]{animation:pagein var(--t2) ease}
+dialog.page>.dlg{height:100%}
+dialog.page .dlghead{max-width:var(--maxw);width:100%;margin:0 auto;height:var(--bar);padding:env(safe-area-inset-top) 8px 0 6px;box-sizing:content-box}
+dialog.page .dlghead h2{font-size:20px}
+dialog.page .dlghead h2 small{font-size:14px;font-weight:500;color:var(--ink2)}
+dialog.page .dlgbody{max-width:var(--maxw);width:100%;margin:0 auto;padding:4px var(--gut) calc(32px + env(safe-area-inset-bottom));flex:1}
+@keyframes sheetin{from{transform:translateY(40px);opacity:.6}}
+@keyframes pagein{from{transform:translateX(28px);opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none!important}.fab,.switch,.switch::after,.tabbar button>span{transition:none}}
 .dlg{display:flex;flex-direction:column;max-height:inherit}
+.dlghead{display:flex;align-items:center;gap:6px;padding:10px 10px 4px 18px}
+.dlghead h2{flex:1;margin:0;font-size:19px;min-width:0}
+.dlgbody{padding:6px 18px 12px;overflow:auto}
+.dlgfoot{display:flex;gap:8px;align-items:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
+.field{margin:14px 0}
+.field>label,.flabel{display:block;font-size:13px;color:var(--ink2);font-weight:650;margin-bottom:7px}
+.opt{font-weight:400}
+.inp{width:100%;min-height:48px;border:1px solid var(--ml-border-strong);background:var(--surface);border-radius:12px;padding:10px 14px;outline:none}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.inp.num{text-align:right}
+.amountbox{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--line);padding:2px 2px 6px}
+.amountbox:focus-within{border-color:var(--accent)}
+.amountbox span{font-size:26px;color:var(--ink2);font-weight:600}
+.amountbox input{flex:1;min-width:0;border:0;background:transparent;font-size:40px;line-height:48px;font-weight:750;letter-spacing:-.02em;padding:0;outline:none;font-variant-numeric:tabular-nums}
+.amountbox em{font-style:normal;color:var(--ink2);font-size:12.5px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;min-height:38px;background:var(--surface)}
+.chips input:checked+label{border-color:var(--accent);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
+.chips input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row2 .inp{flex:1;min-width:150px}
+details.more{border:1px solid var(--ring);border-radius:16px;margin:16px 0 4px;background:var(--surface)}
+details.more>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;cursor:pointer}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary b{display:block;font-weight:650}
+details.more>summary span{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.more>summary>div{flex:1;min-width:0}
+details.more .chev{transition:transform var(--t2)}
+details.more[open] .chev{transform:rotate(180deg)}
+details.more>.morebody{padding:0 14px 6px}
+.swrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:6px 0;color:inherit}
+.swrow>div{flex:1}
+.swrow b{display:block;font-weight:650}
+.swrow span{font-size:13px;color:var(--ink2)}
 /* lock screen: covers everything, also an open sheet (top layer, opened last) */
 dialog.lock{margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;background:var(--page);box-shadow:none}
 dialog.lock::backdrop{background:var(--page)}
-.lockin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:100%;padding:24px;text-align:center}
-.lockin h2{margin:0 0 8px;font-size:20px}
-.lockin img{border-radius:18px}
-.lockin .btn{min-width:200px}
-.lockin .btn svg{width:20px;height:20px}
-.dlghead{display:flex;align-items:center;gap:8px;padding:12px 12px 4px 18px}
-.dlghead h2{flex:1;margin:0;font-size:18px}
-.dlgbody{padding:6px 18px 12px;overflow:auto}
-.dlgfoot{display:flex;gap:8px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
-.dlgfoot .spacer,.tools .spacer{flex:1}
-.field{margin:12px 0}
-.field>label,.flabel{display:block;font-size:13px;color:var(--ink2);font-weight:600;margin-bottom:6px}
-.inp{width:100%;min-height:46px;border:1px solid var(--line);background:var(--page);border-radius:12px;padding:10px 12px;outline:none}
-.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--wash)}
-.amountbox{display:flex;align-items:center;border:1px solid var(--line);background:var(--page);border-radius:14px;padding:0 14px}
-.amountbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--wash)}
-.amountbox span{font-size:26px;color:var(--ink2);font-weight:600;margin-right:6px}
-.amountbox input{flex:1;min-width:0;border:0;background:transparent;font-size:30px;font-weight:700;padding:10px 0;outline:none;font-variant-numeric:tabular-nums}
-.amountbox em{font-style:normal;color:var(--ink2);font-size:14px;white-space:nowrap}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips input{position:absolute;opacity:0;pointer-events:none}
-.chips label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:550;cursor:pointer;min-height:38px;background:var(--surface)}
-.chips input:checked+label{border-color:var(--accent);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
-.chips input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
-.row2{display:flex;gap:8px;align-items:center}
-.row2 .inp{flex:1}
-.mini{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;min-height:38px}
-.mini[aria-pressed="true"]{border-color:var(--accent);background:var(--wash)}
-.hint{font-size:12px;color:var(--ink2);margin-top:6px}
-.err{color:var(--danger);font-size:13px;margin-top:6px;min-height:0}
-.catedit{display:flex;align-items:center;gap:8px;margin:6px 0}
-.catedit .inp{min-height:40px;padding:7px 10px}
-.section{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
-.kv span:first-child{color:var(--ink2)}
-.result{background:var(--wash);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--surface);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:.18s;z-index:50;max-width:calc(100vw - 24px);font-size:14px}
+.lockin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:100%;padding:24px 32px 72px;text-align:center}
+.lockin h2{margin:12px 0 0;font-size:24px}
+.lockin p{margin:0 0 18px;color:var(--ink2)}
+.lockin img{border-radius:22px}
+.lockin .btn{min-width:240px;min-height:52px}
+.lockin .btn .ic{width:20px;height:20px}
+.byline{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:var(--ink2)}
+.lockin .byline{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom))}
+/* settings */
+.about{display:flex;gap:12px;align-items:center;padding:14px}
+.about img{width:44px;height:44px;border-radius:12px}
+.about b{font-size:16px}
+.ledger{padding:12px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--ink2)}
+.ledger b{display:flex;align-items:center;gap:6px;color:var(--ok);font-size:13.5px;margin-bottom:2px}
+.ledger+.kv{border-top:1px solid var(--line)}
+.foot{display:flex;flex-direction:column;align-items:center;gap:2px;margin:28px 0 8px;font-size:13px;font-weight:650;color:var(--ink2)}
+.foot .mark{width:34px;height:34px;margin-bottom:4px}
+.foot span{font-weight:400;font-size:12px}
+.r .seg{margin-top:6px}
+.budrow .t>button{border:0;background:transparent;padding:2px 0;font-size:13px;color:var(--ink2);text-align:left}
+.budrow .t>button.y{color:var(--accent);font-weight:600}
+.budrow .inp{width:118px;flex:none;min-height:42px}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--surface);border-radius:14px;padding:11px 14px;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:var(--t2);z-index:50;width:max-content;max-width:min(calc(100vw - 32px),520px);font-size:14px;box-shadow:var(--e2)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline;padding:4px}
-/* folding panels of the month view: a one-line peek when closed, the full card when open */
-:root{interpolate-size:allow-keywords}
-details.fold>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:32px;margin:-4px -6px;padding:4px 6px;border-radius:10px}
-details.fold>summary::-webkit-details-marker{display:none}
-details.fold>summary:hover{background:var(--wash)}
-details.fold>summary h3{margin:0;flex:none}
-details.fold .peek{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;transition:opacity .2s}
-details.fold .peek>span{overflow:hidden;text-overflow:ellipsis}
-details.fold[open] .peek{opacity:0}
-details.fold .chev{flex:none;width:18px;height:18px;color:var(--ink2);transition:transform .25s ease}
-details.fold[open] .chev{transform:rotate(180deg)}
-details.fold::details-content{block-size:0;overflow:hidden;transition:block-size .25s ease,content-visibility .25s allow-discrete}
-details.fold[open]::details-content{block-size:auto}
-.foldbody{padding-top:12px}
-details.fold:not([open]){padding-block:10px}
-.stack{display:flex;flex:none;width:72px;height:8px;border-radius:4px;overflow:hidden;background:var(--track)}
-.stack i{display:block;height:100%}
-@media (prefers-reduced-motion:reduce){details.fold::details-content,details.fold .chev,details.fold .peek{transition:none}}
-/* budgets: a bar that fills toward the budget, with a tick for how far the month or year is */
-.bud{grid-column:1/-1;position:relative;display:block;height:8px;background:var(--track);border-radius:4px}
-.bud>span{display:block;height:100%;border-radius:4px}
-.bud>i{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--ink2);border-radius:1px}
-.budline{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);margin:12px 0 6px}
-.budline b{color:var(--ink);font-weight:650}
-.over,.budline b.over{color:var(--danger);font-weight:650}
-.budedit{display:flex;align-items:center;gap:8px;margin:6px 0}
-.budedit .nm{flex:1;display:flex;align-items:center;gap:8px;min-width:0;font-weight:550}
-.budedit .inp{width:104px;flex:none;min-height:40px;padding:7px 10px;text-align:right}
-.budedit .mini{flex:none;min-width:76px}
-/* money in: refunds and income */
-.in{color:var(--ok)}
-.seg.kind{display:flex;margin:4px 0 2px}
-.seg.kind button{flex:1}
-.split{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
-.split span{color:var(--ink2)}
-.split b{color:var(--ink);font-weight:650;margin-left:4px}
-.split b.in{color:var(--ok)}
-.inv,.split b.inv{color:var(--inv)}
-.split.three{flex-wrap:wrap}
-.goal{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink2);margin:2px 0 6px}
-.goal b{color:var(--ink);font-weight:650}
-.catrow.static{cursor:default}
-.catrow.static:hover{background:transparent}
-.chart .incl{fill:none;stroke:var(--ok);stroke-width:2;pointer-events:none}
-.chart .incd{fill:var(--ok);pointer-events:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (min-width:640px){.big{font-size:40px}}
+@media (min-width:640px){.big{font-size:40px;line-height:46px}}
 @media (min-width:960px){:root{--maxw:900px}}
-@media (forced-colors:active){.bar span,.sw,.chart .barm,.chart .incl,.chart .incd{forced-color-adjust:none}}
+@media (forced-colors:active){.bar span,.bud>span,.sw,.strip i,.chart .barm,.chart .incl,.chart .incd,.mark{forced-color-adjust:none}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-inner">
-    <div class="titlebar">
-      <h1>Spends</h1>
-      <button class="iconbtn" id="syncBtn" aria-label="Sync">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
-        <span class="badge" id="syncBadge" hidden></span>
-      </button>
-      <button class="iconbtn" id="settingsBtn" aria-label="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </button>
+<header class="top" id="top">
+  <div class="appbar">
+    <img class="logo" src="icon.svg" alt="" width="28" height="28">
+    <h1 id="appTitle">Spends</h1>
+    <div class="seg sm" role="tablist" aria-label="Currency" id="curTabs">
+      <button role="tab" data-cur="EUR">€ EUR</button>
+      <button role="tab" data-cur="INR">₹ INR</button>
     </div>
-    <div class="controls">
-      <div class="seg cur" role="tablist" aria-label="Currency" id="curTabs">
-        <button role="tab" data-cur="EUR">€ EUR</button>
-        <button role="tab" data-cur="INR">₹ INR</button>
-      </div>
-      <div class="seg" role="tablist" aria-label="View" id="viewTabs">
-        <button role="tab" data-view="month">Month</button>
-        <button role="tab" data-view="year">Year</button>
-      </div>
-    </div>
+    <button class="iconbtn" id="syncBtn" aria-label="Sync"><svg class="ic" viewBox="0 0 24 24" id="syncIc"></svg><span class="cdot" id="syncDot" hidden></span><span class="badge" id="syncBadge" hidden></span></button>
   </div>
+  <div class="stick" id="stick" hidden aria-hidden="true"></div>
 </header>
 
 <main class="wrap" id="view" aria-live="polite"></main>
 
-<button class="fab" id="addBtn" aria-label="Add spend">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-</button>
+<button class="fab" id="addBtn" aria-label="Add spend"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add</span></button>
+
+<nav class="tabbar" aria-label="Views"><div class="row" role="tablist" id="viewTabs">
+  <button role="tab" data-view="month"><span><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Month</button>
+  <button role="tab" data-view="year"><span><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6.5" rx="1"/><rect x="11" y="7" width="3" height="10.5" rx="1"/><rect x="16" y="4" width="3" height="13.5" rx="1"/></svg></span>Year</button>
+  <button role="tab" data-view="settings" id="settingsBtn"><span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Settings</button>
+</div></nav>
 
 <!-- Entry dialog -->
 <dialog id="entryDlg" class="sheet" aria-labelledby="entryTitle">
   <form class="dlg" id="entryForm" method="dialog" novalidate>
     <div class="dlghead">
       <h2 id="entryTitle">Add spend</h2>
-      <button type="button" class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" class="iconbtn" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="dlgbody">
-      <div class="seg kind" id="fKind" role="tablist" aria-label="Entry type">
+      <div class="seg kind full" id="fKind" role="tablist" aria-label="Entry type">
         <button type="button" role="tab" data-k="out">Spend</button>
         <button type="button" role="tab" data-k="in">Money in</button>
         <button type="button" role="tab" data-k="inv">Invested</button>
       </div>
       <div class="field">
-        <label for="fAmount">Amount</label>
-        <div class="amountbox"><span id="fSym">€</span><input id="fAmount" autofocus inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="fAmountHint"><em id="fCalc"></em></div>
-        <div class="hint" id="fAmountHint">Tip: add up several payments with +, e.g. 50+120</div>
+        <label for="fAmount" class="sr">Amount</label>
+        <div class="amountbox"><span id="fSym">€</span><input id="fAmount" autofocus inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="fAmountHint"><em id="fCalc"></em><em id="fAmountHint">50+120 adds up</em></div>
       </div>
       <div class="field">
         <label for="fTitle">What</label>
@@ -295,7 +357,7 @@ details.fold:not([open]){padding-block:10px}
         <div class="chips" id="fCats" role="radiogroup" aria-labelledby="catLbl"></div>
       </div>
       <div class="field" id="fOfBox" hidden>
-        <label for="fOf">Refund of <span style="font-weight:400">(optional)</span></label>
+        <label for="fOf">Refund of <span class="opt">· optional</span></label>
         <select class="inp" id="fOf"></select>
         <div class="hint" id="fOfInfo"></div>
       </div>
@@ -304,26 +366,8 @@ details.fold:not([open]){padding-block:10px}
         <div class="chips" id="fRcats" role="radiogroup" aria-labelledby="rcatLbl"></div>
       </div>
       <div class="field">
-        <span class="flabel" id="accLbl"><span id="accName">Paid from</span> <span style="font-weight:400">(optional, tap again to clear)</span></span>
+        <span class="flabel" id="accLbl"><span id="accName">Paid from</span> <span class="opt">· optional, tap again to clear</span></span>
         <div class="chips" id="fAccs" role="radiogroup" aria-labelledby="accLbl"></div>
-      </div>
-      <div class="field" id="fViaBox">
-        <span class="flabel" id="viaLbl">Via <span style="font-weight:400">(optional)</span></span>
-        <div class="chips" id="fVia" role="radiogroup" aria-labelledby="viaLbl"></div>
-      </div>
-      <div class="field" id="fRepBox">
-        <span class="flabel" id="repLbl">Repeats</span>
-        <div class="chips" id="fRep" role="radiogroup" aria-labelledby="repLbl"></div>
-        <div class="hint">Monthly and yearly entries show up under “Due this month”, at last time's amount.</div>
-      </div>
-      <div class="field" id="fBackBox">
-        <button type="button" class="mini" id="fBack" aria-pressed="false">Money due back</button>
-        <div class="hint">For a refund or reimbursement you still expect. The spend stays on a list until refunds cover it.</div>
-      </div>
-      <div class="field">
-        <label for="fPlace">Place <span style="font-weight:400">(optional)</span></label>
-        <input class="inp" id="fPlace" list="dlPlaces" autocomplete="off" placeholder="CCD, REWE, Uber…" enterkeyhint="done">
-        <datalist id="dlPlaces"></datalist>
       </div>
       <div class="field">
         <span class="flabel">Date</span>
@@ -333,14 +377,37 @@ details.fold:not([open]){padding-block:10px}
           <input class="inp" type="date" id="fDate" aria-label="Date">
         </div>
       </div>
-      <div class="field">
-        <label for="fNote">Note <span style="font-weight:400">(optional)</span></label>
-        <input class="inp" id="fNote" autocomplete="off">
-      </div>
+      <div class="banner info" id="fBackInfo" hidden><svg class="ic s" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span></span></div>
+      <details class="more" id="fMore">
+        <summary><div><b>More details</b><span id="fMoreSum"></span></div><svg class="ic chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="morebody">
+          <div class="field" id="fViaBox">
+            <span class="flabel" id="viaLbl">Via <span class="opt">· optional</span></span>
+            <div class="chips" id="fVia" role="radiogroup" aria-labelledby="viaLbl"></div>
+          </div>
+          <div class="field" id="fRepBox">
+            <span class="flabel" id="repLbl">Repeats</span>
+            <div class="chips" id="fRep" role="radiogroup" aria-labelledby="repLbl"></div>
+            <div class="hint">Monthly and yearly entries come back under “Due”, at last time's amount.</div>
+          </div>
+          <div class="field" id="fBackBox">
+            <div class="swrow"><div><b id="fBackLbl">Money due back</b><span>For a refund you still expect. Stays on the Due list until refunds cover it.</span></div><button type="button" class="switch" id="fBack" role="switch" aria-checked="false" aria-labelledby="fBackLbl"></button></div>
+          </div>
+          <div class="field">
+            <label for="fPlace">Place <span class="opt">· optional</span></label>
+            <input class="inp" id="fPlace" list="dlPlaces" autocomplete="off" placeholder="CCD, REWE, Uber…" enterkeyhint="done">
+            <datalist id="dlPlaces"></datalist>
+          </div>
+          <div class="field">
+            <label for="fNote">Note <span class="opt">· optional</span></label>
+            <input class="inp" id="fNote" autocomplete="off">
+          </div>
+        </div>
+      </details>
       <div class="err" id="fErr" role="alert"></div>
     </div>
     <div class="dlgfoot">
-      <button type="button" class="btn danger" id="fDelete" hidden>Delete</button>
+      <button type="button" class="iconbtn" id="fDelete" aria-label="Delete" title="Delete" hidden><svg class="ic danger" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
       <button type="button" class="btn" id="fRefund" hidden>Add refund</button>
       <span class="spacer"></span>
       <button type="button" class="btn" id="fSaveMore">Save &amp; add another</button>
@@ -349,23 +416,45 @@ details.fold:not([open]){padding-block:10px}
   </form>
 </dialog>
 
-<dialog id="settingsDlg" class="sheet" aria-labelledby="setTitle">
+<!-- Month sheets: Due and Breakdown -->
+<dialog id="dueDlg" class="sheet" aria-labelledby="dueTitle">
   <div class="dlg">
-    <div class="dlghead"><h2 id="setTitle">Settings</h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="dlgbody" id="setBody"></div>
+    <div class="dlghead"><h2 id="dueTitle">Due</h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlgbody" id="dueBody"></div>
+  </div>
+</dialog>
+<dialog id="breakDlg" class="sheet" aria-labelledby="breakTitle">
+  <div class="dlg">
+    <div class="dlghead"><h2 id="breakTitle">Breakdown</h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlgbody" id="breakBody"></div>
   </div>
 </dialog>
 
-<dialog id="syncDlg" class="sheet" aria-labelledby="syncTitle">
+<!-- Settings pages and sheets -->
+<dialog id="pageDlg" class="page" aria-labelledby="pageTitle">
   <div class="dlg">
-    <div class="dlghead"><h2 id="syncTitle">Sync</h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlghead"><button type="button" class="iconbtn" data-close aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2 id="pageTitle"></h2></div>
+    <div class="dlgbody" id="pageBody"></div>
+  </div>
+</dialog>
+<dialog id="itemDlg" class="sheet" aria-labelledby="itemTitle">
+  <form class="dlg" id="itemForm" method="dialog" novalidate>
+    <div class="dlghead"><span id="itemDisc"></span><h2 id="itemTitle"></h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlgbody" id="itemBody"></div>
+    <div class="dlgfoot" id="itemFoot"></div>
+  </form>
+</dialog>
+
+<dialog id="syncDlg" class="page" aria-labelledby="syncTitle">
+  <div class="dlg">
+    <div class="dlghead"><button type="button" class="iconbtn" data-close aria-label="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2 id="syncTitle">Sync</h2></div>
     <div class="dlgbody" id="syncBody"></div>
   </div>
 </dialog>
 
 <dialog id="passDlg" class="sheet" aria-labelledby="passTitle">
   <form class="dlg" id="passForm" method="dialog" novalidate>
-    <div class="dlghead"><h2 id="passTitle">Sync passphrase</h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlghead"><h2 id="passTitle">Sync passphrase</h2><button type="button" class="iconbtn" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="dlgbody">
       <input type="text" id="pUser" autocomplete="username" value="Spends sync" hidden>
       <p id="pIntro" style="margin:4px 0 0"></p>
@@ -384,11 +473,13 @@ details.fold:not([open]){padding-block:10px}
 
 <dialog id="lockDlg" class="lock" aria-labelledby="lockTitle">
   <div class="lockin">
-    <img src="icon.svg" alt="" width="72" height="72">
+    <img src="icon.svg" alt="" width="84" height="84">
     <h2 id="lockTitle">Spends is locked</h2>
-    <button type="button" class="btn primary" id="lockBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Unlock</button>
+    <p>Use your fingerprint or screen lock to open it.</p>
+    <button type="button" class="btn primary" id="lockBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M7 18.5c.8-1.6 1.2-3.5 1.2-5.5a3.8 3.8 0 0 1 7.6 0c0 1.2-.1 2.4-.3 3.5M12 13c0 3-.6 5.7-1.9 8M15.6 19.5c-.3.7-.6 1.3-.9 1.9M4.8 15.5c.3-.9.4-1.7.4-2.5a6.8 6.8 0 0 1 11.5-4.9M18.7 10.5c.3.8.5 1.6.5 2.5 0 .5 0 1-.1 1.5M6.2 5.6A9.8 9.8 0 0 1 21 9"/></svg>Unlock</button>
     <div class="err" id="lockErr" role="alert"></div>
     <button type="button" class="btn" id="lockReset" hidden>Set up the lock again</button>
+    <div class="byline"><span class="mark" aria-hidden="true"></span>Matsya Labs · stays on this phone</div>
   </div>
 </dialog>
 
@@ -397,7 +488,7 @@ details.fold:not([open]){padding-block:10px}
 
 <script>
 'use strict';
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -443,6 +534,53 @@ const todayStr = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + of
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
 // Sync and import messages are HTML (escaped names, <b>); a toast shows their plain text.
 const plain = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
+// Icons on the Famtree grid (24 px, 2 px stroke, round caps); the category ones are drawn for Spends.
+const ICONS = {
+  home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  cart: '<path d="M3 4h2.2l2.1 10.3a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+  fork: '<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.2 1-3.5 3.5-3.5 7v4H17"/>',
+  bus: '<rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M8 17.5V20M16 17.5V20M8.5 14.5h.01M15.5 14.5h.01"/>',
+  bag: '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  suitcase: '<rect x="4" y="7.5" width="16" height="12" rx="2"/><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2M9 7.5v12M15 7.5v12"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/><path d="M8 12h2.2l1.3-2 1.8 4 1.2-2H16"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z"/>',
+  ticket: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z"/><path d="M14 6.5v2M14 11v2M14 15.5v2"/>',
+  dots: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+  trend: '<path d="M3.5 17 9.5 11l4 4 7-7.5"/><path d="M15 7.5h5.5V13"/>',
+  arrowIn: '<path d="M17 7 7 17M7 9v8h8"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  tag: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.2 6.2a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.3"/>',
+  target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
+  chart: '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="6.5" rx="1"/><rect x="11" y="7" width="3" height="10.5" rx="1"/><rect x="16" y="4" width="3" height="13.5" rx="1"/>',
+  cloud: '<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5z"/>',
+  cloudCheck: '<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5z"/><path d="m9.5 13 2 2 3.5-3.5"/>',
+  cloudOff: '<path d="M8.5 6A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1 2.6 8.3M16.5 18H7a4.5 4.5 0 0 1-1.6-8.7"/><path d="M3 3l18 18"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8M20 20v-4.5h-4.5"/>',
+  folder: '<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M18.5 4.5 21 7"/>',
+  download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  device: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  fingerprint: '<path d="M7 18.5c.8-1.6 1.2-3.5 1.2-5.5a3.8 3.8 0 0 1 7.6 0c0 1.2-.1 2.4-.3 3.5M12 13c0 3-.6 5.7-1.9 8M15.6 19.5c-.3.7-.6 1.3-.9 1.9M4.8 15.5c.3-.9.4-1.7.4-2.5a6.8 6.8 0 0 1 11.5-4.9M18.7 10.5c.3.8.5 1.6.5 2.5 0 .5 0 1-.1 1.5M6.2 5.6A9.8 9.8 0 0 1 21 9"/>',
+  hourglass: '<path d="M6 3.5h12M6 20.5h12M7.5 3.5c0 4 4.5 5.5 4.5 8.5S7.5 16.5 7.5 20.5M16.5 3.5c0 4-4.5 5.5-4.5 8.5s4.5 4.5 4.5 8.5"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  alert: '<path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  next: '<path d="m9 6 6 6-6 6"/>',
+  prev: '<path d="m15 6-6 6 6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>'
+};
+const ic = (name, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+// One icon per default category id; a category you add yourself shows its first letter.
+const CAT_ICON = {basics: 'home', groceries: 'cart', eatout: 'fork', transport: 'bus', shopping: 'bag', travel: 'suitcase', health: 'heart', subs: 'play', fun: 'ticket', misc: 'dots'};
+// A soft disc in colour `color` with an icon name or, without one, the first letter of `name`.
+// The letter sits in a CSS attribute, so it never joins the row's text.
+const disc = (color, icon, name, sm) => `<span class="disc${sm ? ' sm' : ''}" style="--c:${color}" aria-hidden="true"${icon ? `>${ic(icon)}` : ` data-l="${esc((String(name || '?').trim()[0] || '?').toUpperCase())}">`}</span>`;
 const slug = s => (String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'device');
 const daysIn = month => { const [y, m] = month.split('-').map(Number); return new Date(y, m, 0).getDate(); };
 function shiftMonth(m, d) { let [y, mo] = m.split('-').map(Number); mo += d; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return `${y}-${pad(mo)}`; }
@@ -549,7 +687,9 @@ const capId = (id, none) => id ? id.charAt(0).toUpperCase() + id.slice(1) : none
 function vcatName(cur, id) { const c = vcats(cur).find(x => x.id === id); return c ? c.name : capId(id, 'Other'); }
 function icatName(cur, id) { if (id === REFUND) return 'Refund'; const c = icats(cur).find(x => x.id === id); return c ? c.name : capId(id, 'Other'); }
 // Name and colour of an entry's category, for every kind.
-function catOf(cur, e) { if (kindOf(e) === 'income') return {name: icatName(cur, e.cat), color: 'var(--ok)'}; if (kindOf(e) === 'invest') return {name: vcatName(cur, e.cat), color: 'var(--inv)'}; const c = catInfo(cur, e.cat); return {name: c.name, color: catColor(c)}; }
+function catOf(cur, e) { if (kindOf(e) === 'income') return {name: icatName(cur, e.cat), color: 'var(--ok)', icon: 'arrowIn'}; if (kindOf(e) === 'invest') return {name: vcatName(cur, e.cat), color: 'var(--inv)', icon: 'trend'}; const c = catInfo(cur, e.cat); return {name: c.name, color: catColor(c), icon: CAT_ICON[c.id]}; }
+// The disc of a spend category: its colour and icon, or its first letter.
+const catDisc = (c, sm) => disc(catColor(c), CAT_ICON[c.id], c.name, sm);
 // Refunded amount per spend id, from the live refunds of a tab; skip leaves out the refund being edited.
 function backMap(cur, skip) { const m = {}; live(cur).forEach(e => { if (e.kind === 'refund' && e.of && e.id !== skip) m[e.of] = (m[e.of] || 0) + e.amt; }); return m; }
 // money() with a real minus sign for amounts below zero (refunds bigger than spends)
@@ -595,7 +735,6 @@ function budBar(spent, budget, color, mark) {
 }
 // A bar filled to f (0–1) in col, with a mark for how far the period is.
 const fillBar = (f, col, mark) => `<span class="bud" aria-hidden="true"><span style="width:${Math.min(100, Math.max(0, f * 100)).toFixed(1)}%;background:${col}"></span>${mark != null ? `<i style="left:${(mark * 100).toFixed(1)}%"></i>` : ''}</span>`;
-const budLeft = (cur, spent, budget) => spent > budget ? `<b class="over">${money(cur, spent - budget, {round: true})} over</b>` : `${money(cur, budget - spent, {round: true})} left`;
 // How far a month or a year has gone, 0–1 (1 for past, 0 for future).
 function monthDone(month) {
   const t = todayStr(), cm = t.slice(0, 7);
@@ -611,10 +750,10 @@ function yearDone(year) {
 // Rows of the yearly budgets: yearly categories, then Yearly bills.
 function yearBudgetRows(cur, year) {
   const ys = budgetSums(cur, live(cur).filter(e => e.date.startsWith(year + '-'))), done = yearDone(year);
-  const rows = cats(cur).filter(c => c.budget > 0 && c.per === 'y').map(c => ({name: c.name, color: catColor(c), spent: ys.cat[c.id] || 0, budget: c.budget}));
-  if (S.cats[cur].ybudget > 0) rows.push({name: 'Yearly bills', color: 'var(--c0)', spent: ys.bills, budget: S.cats[cur].ybudget});
+  const rows = cats(cur).filter(c => c.budget > 0 && c.per === 'y').map(c => ({name: c.name, color: catColor(c), disc: catDisc(c, true), spent: ys.cat[c.id] || 0, budget: c.budget}));
+  if (S.cats[cur].ybudget > 0) rows.push({name: 'Yearly bills', color: 'var(--c0)', disc: disc('var(--c0)', 'repeat', '', true), spent: ys.bills, budget: S.cats[cur].ybudget});
   return rows.map(r => ({...r, html: `<div class="catrow static">
-      <span class="nm"><i class="sw" style="background:${r.color}"></i>${esc(r.name)}</span>
+      <span class="nm">${r.disc}${esc(r.name)}</span>
       <span class="amt">${minus(cur, r.spent, {round: true})}<small>of ${money(cur, r.budget, {round: true})}</small></span>
       ${budBar(r.spent, r.budget, r.color, done)}
     </div>`}));
@@ -627,7 +766,7 @@ function inSplit(cur, inc, spent, inv = 0) {
   if (inc) parts.push(`<span>Money in<b class="in">+${money(cur, inc, {round: true})}</b></span>`);
   if (inv) parts.push(`<span>Invested<b class="inv">${money(cur, inv, {round: true})}</b></span>`);
   if (inc) parts.push(`<span>Net<b>${left < 0 ? '−' : '+'}${money(cur, Math.abs(left), {round: true})}</b></span>`);
-  return `<div class="split num${parts.length > 2 ? ' three' : ''}">${parts.join('')}</div>`;
+  return `<div class="split num">${parts.join('')}</div>`;
 }
 // Bar toward an investment target: sky until met, then green; never red. mark = how far the period is.
 function goalBar(v, target, mark) {
@@ -680,28 +819,48 @@ function render() {
   const {cur, view: v} = S.ui;
   $$('#curTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.cur === cur));
   $$('#viewTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
-  const n = Object.keys(S.dirty).length;
-  const badge = $('#syncBadge'); badge.hidden = !n; badge.textContent = n > 99 ? '99+' : n;
-  $('#syncBtn').setAttribute('aria-label', n ? `Sync, ${n} changes not synced` : 'Sync');
-  if (v === 'year') renderYear(); else renderMonth();
+  $('#appTitle').textContent = v === 'settings' ? 'Settings' : 'Spends';
+  $('#curTabs').hidden = $('#addBtn').hidden = v === 'settings';
+  cloudState();
+  if (v === 'settings') renderSettings(); else if (v === 'year') renderYear(); else renderMonth();
+  stickUpdate();
 }
+// The cloud in the app bar shows the sync state: a green dot when up to date, an amber count when
+// changes wait, a struck-out cloud when sync is paused or no folder is connected, no dot when a file
+// needs attention (a newer passphrase, a file it can't read).
+function syncState() {
+  const n = Object.keys(S.dirty).length;
+  const off = needReconnect || (folderOK && (!!writeErr || !crypt)) || (canFolder && !folderOK);
+  const attn = folderOK && !off && (!!folderInfo.adopt || folderInfo.locked.length > 0);
+  return {n, off, attn, ok: folderOK && !off && !attn && !n};
+}
+function cloudState() {
+  const {n, off, attn, ok} = syncState();
+  $('#syncIc').innerHTML = ICONS[off ? 'cloudOff' : ok ? 'cloudCheck' : 'cloud'];
+  const badge = $('#syncBadge'); badge.hidden = !n; badge.textContent = n > 99 ? '99+' : n;
+  $('#syncDot').hidden = !ok;
+  const st = off ? (canFolder && !folderOK && !needReconnect ? 'not connected' : 'paused') : attn ? 'needs attention' : ok ? 'up to date' : '';
+  $('#syncBtn').setAttribute('aria-label', ['Sync', st, n ? `${n} change${n === 1 ? '' : 's'} not synced` : ''].filter(Boolean).join(', '));
+}
+const warnBox = (text, act, label) => `<div class="banner warn" role="note">${ic('alert', 's')}<span>${text}</span>${act ? `<button type="button" data-act="${act}">${label}</button>` : ''}</div>`;
 function syncWarning() {
-  if (needReconnect) return `<div class="warn" role="note"><span>Folder sync is paused. Android and Chrome ask again after a restart.</span><button type="button" data-act="reconnect">Reconnect</button></div>`;
-  if (folderOK && writeErr) return `<div class="warn" role="note"><span>Sync paused: ${esc(writeErr)}</span></div>`;
-  if (folderOK && !crypt) return `<div class="warn" role="note"><span>${folderInfo.joinFrom ? 'The sync files are encrypted. Enter the passphrase to keep syncing.' : 'Set a sync passphrase to keep syncing.'}</span><button type="button" data-act="pass">${folderInfo.joinFrom ? 'Enter passphrase' : 'Set passphrase'}</button></div>`;
-  if (folderOK && folderInfo.adopt) return `<div class="warn" role="note"><span>${esc(folderInfo.adopt.name)} uses a newer sync passphrase.</span><button type="button" data-act="pass">Enter passphrase</button></div>`;
+  if (needReconnect) return warnBox('Folder sync is paused. Android and Chrome ask again after a restart.', 'reconnect', 'Reconnect');
+  if (folderOK && writeErr) return warnBox(`Sync paused: ${esc(writeErr)}`);
+  if (folderOK && !crypt) return warnBox(folderInfo.joinFrom ? 'The sync files are encrypted. Enter the passphrase to keep syncing.' : 'Set a sync passphrase to keep syncing.', 'pass', folderInfo.joinFrom ? 'Enter passphrase' : 'Set passphrase');
+  if (folderOK && folderInfo.adopt) return warnBox(`${esc(folderInfo.adopt.name)} uses a newer sync passphrase.`, 'pass', 'Enter passphrase');
   if (folderOK) return '';
   const times = Object.values(S.dirty);
   if (!times.length) return '';
   const days = Math.floor((Date.now() - Math.min(...times)) / 864e5);
   if (days < 3) return '';
-  return `<div class="warn" role="note"><span>${times.length} change${times.length > 1 ? 's' : ''} not synced for ${days} days.</span><button type="button" data-act="sync">Sync now</button></div>`;
+  return warnBox(`${times.length} change${times.length > 1 ? 's' : ''} not synced for ${days} days.`, 'sync', 'Sync now');
 }
 function navHTML(label, prevAct, nextAct) {
-  const chev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  return `<div class="nav"><button class="iconbtn" data-act="${prevAct}" aria-label="Previous">${chev('M15 18l-6-6 6-6')}</button><h2>${label}</h2><button class="iconbtn" data-act="${nextAct}" aria-label="Next">${chev('M9 18l6-6-6-6')}</button></div>`;
+  return `<div class="nav"><button class="iconbtn" data-act="${prevAct}" aria-label="Previous">${ic('prev')}</button><h2>${label}</h2><button class="iconbtn" data-act="${nextAct}" aria-label="Next">${ic('next')}</button></div>`;
 }
 
+// What the month view computed for its sheets (Due, Breakdown) and the slim bar.
+let monthCache = null;
 function renderMonth() {
   const {cur, month, cat: fcat} = S.ui;
   const all = live(cur);
@@ -741,24 +900,21 @@ function renderMonth() {
     if (c.budget > 0) {
       // budget rows: the bar fills toward the budget; yearly repeats don't count, a yearly budget shows the year
       const y = c.per === 'y', bv = (y ? ys : bs).cat[id] || 0;
-      if (bv > c.budget) overN++;
+      if (!y && bv > c.budget) overN++;   // a yearly category counts once, in the year tab
       note = `<small>${y ? `year ${minus(cur, bv, {round: true})} ` : bv !== v ? `${minus(cur, bv, {round: true})} ` : ''}of ${money(cur, c.budget, {round: true})}</small>`;
       bar = budBar(bv, c.budget, catColor(c), y ? yDone : mDone);
     }
     return `<button class="catrow" data-act="filter" data-cat="${esc(id)}" aria-pressed="${fcat === id}">
-      <span class="nm"><i class="sw" style="background:${catColor(c)}"></i>${esc(c.name)}</span>
+      <span class="nm">${catDisc(c, true)}${esc(c.name)}</span>
       <span class="amt">${minus(cur, v, {round: true})}${note}</span>
       ${bar}
     </button>`;
   }).join('');
-  // overall monthly budget on the Spent card; yearly budgets in their own panel
+  // overall monthly budget on the Spent card; yearly budgets in their own tab of the breakdown
   const B = S.cats[cur].budget || 0;
   const togo = month === todayStr().slice(0, 7) ? daysIn(month) - +todayStr().slice(8, 10) : 0;
-  const budCard = B ? `<div class="budline num"><span>Budget: <b>${minus(cur, bs.month, {round: true})}</b> of ${money(cur, B, {round: true})}</span><span>${budLeft(cur, bs.month, B)}</span></div>${budBar(bs.month, B, 'var(--accent)', mDone)}
-    <div class="sub" style="margin-top:6px">${[togo ? `${togo} ${togo === 1 ? 'day' : 'days'} to go` : '', bs.month !== sum ? 'Yearly bills and yearly budgets not counted' : ''].filter(Boolean).join(' · ')}</div>` : '';
   const yRows = yearBudgetRows(cur, +year);
   const yOver = yRows.filter(r => r.spent > r.budget).length;
-  const yPeek = yOver ? `<span class="over">${yOver} over budget</span>` : `<span>${yRows.slice(0, 2).map(r => `${esc(r.name)} ${Math.round(Math.max(0, r.spent) / r.budget * 100)}%`).join(' · ')}</span>`;
   // money in by income category
   const byInc = {};
   items.forEach(e => { if (kindOf(e) === 'income') byInc[e.cat] = (byInc[e.cat] || 0) + e.amt; });
@@ -769,13 +925,12 @@ function renderMonth() {
   const vmax = Math.max(1, ...Object.values(byInv)), T = month <= todayStr().slice(0, 7) && items.length ? S.vcats[cur].target || 0 : 0;
   const invRows = (T ? `<div class="goal num"><span>Target: <b>${money(cur, inv, {round: true})}</b> of ${money(cur, T, {round: true})}</span><span>${inv >= T ? '<b class="in">Met</b>' : `${money(cur, T - inv, {round: true})} to go`}</span></div>${goalBar(inv, T, mDone)}<div style="height:8px"></div>` : '')
     + Object.keys(byInv).sort((a, b) => byInv[b] - byInv[a]).map(id => `<div class="catrow static">
-      <span class="nm"><i class="sw" style="background:var(--inv)"></i>${esc(vcatName(cur, id))}</span>
+      <span class="nm">${disc('var(--inv)', 'trend', '', true)}${esc(vcatName(cur, id))}</span>
       <span class="amt">${money(cur, byInv[id], {round: true})}${pctOf(byInv[id], inv)}</span>
       ${barOf(byInv[id], vmax, 'var(--inv)')}
     </div>`).join('');
-  const invPeek = `<span class="${T && inv >= T ? 'in' : 'inv'} num">${money(cur, inv, {round: true})}${T ? ` of ${money(cur, T, {round: true})}` : ''}</span>`;
   const incRows = Object.keys(byInc).sort((a, b) => byInc[b] - byInc[a]).map(id => `<div class="catrow static">
-      <span class="nm">${esc(icatName(cur, id))}</span>
+      <span class="nm">${disc('var(--ok)', 'arrowIn', '', true)}${esc(icatName(cur, id))}</span>
       <span class="amt">${money(cur, byInc[id], {round: true})}${pctOf(byInc[id], inc)}</span>
       ${barOf(byInc[id], imax, 'var(--ok)')}
     </div>`).join('');
@@ -792,7 +947,7 @@ function renderMonth() {
   const hasAcc = Object.keys(byAcc).some(k => k !== NONE);
   const amax = Math.max(1, ...Object.values(byAcc)), accPos = posSum(byAcc);
   const accRows = Object.keys(byAcc).sort((a, b) => (a === NONE) - (b === NONE) || byAcc[b] - byAcc[a]).map(id => `<button class="catrow" data-act="facc" data-acc="${esc(id)}" aria-pressed="${facc === id}">
-      <span class="nm">${esc(acctName(cur, id))}</span>
+      <span class="nm">${disc(id === NONE ? 'var(--c0)' : 'var(--accent)', 'card', '', true)}${esc(acctName(cur, id))}</span>
       <span class="amt">${minus(cur, byAcc[id], {round: true})}${pctOf(byAcc[id], accPos)}</span>
       ${barOf(byAcc[id], amax, id === NONE ? 'var(--c0)' : 'var(--accent)')}
     </button>`).join('');
@@ -807,74 +962,104 @@ function renderMonth() {
   }</div></div>`).join('');
 
   const due = dueItems(cur, month);
-  const dueCard = due.length ? `<section class="card"><div class="cardhead"><h3>Due this month</h3>${due.length > 1 ? `<button class="mini" data-act="dueall">Add all (${due.length})</button>` : ''}</div>${
-    due.map(d => { const l = d.last, c = catOf(cur, l); const sub = [(KIND_LEAD[kindOf(l)] || '') + c.name, l.acc ? acctName(cur, l.acc) : '', l.rep === 'y' ? 'Yearly' : 'Monthly'].filter(Boolean).map(esc).join(' · ');
-      return `<div class="due"><i class="sw" style="background:${c.color}" aria-hidden="true"></i><span class="t"><div>${esc(l.title)}</div><div class="s">${sub}</div></span><button class="mini num" data-act="dueedit" data-id="${esc(d.fixedId)}" aria-label="Change amount for ${esc(l.title)}">${money(cur, l.amt)}</button><button class="mini add" data-act="dueadd" data-id="${esc(d.fixedId)}">Add</button><button class="iconbtn skip" data-act="dueskip" data-id="${esc(d.fixedId)}" aria-label="Skip ${esc(l.title)} this time" title="Skip this time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`; }).join('')
-  }</section>` : '';
-
   // spends marked "money due back", from any month of this tab
   const owed = live(cur).filter(e => kindOf(e) === 'spend' && e.back).sort((a, b) => b.date.localeCompare(a.date));
-  const owedCard = owed.length ? `<section class="card"><div class="cardhead"><h3>Money due back</h3></div>${
-    owed.map(e => { const c = catInfo(cur, e.cat), got = back[e.id] || 0; const sub = [dayLabel(e.date), money(cur, e.amt), got ? `${money(cur, got)} back so far` : 'nothing back yet'].map(esc).join(' · ');
-      return `<div class="due"><i class="sw" style="background:${catColor(c)}" aria-hidden="true"></i><span class="t"><div>${esc(e.title)}</div><div class="s">${sub}</div></span><button class="mini add" data-act="backadd" data-id="${esc(e.id)}">Add refund</button><button class="iconbtn skip" data-act="backclear" data-id="${esc(e.id)}" aria-label="Clear money due back for ${esc(e.title)}" title="Nothing more is due"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`; }).join('')
-  }</section>` : '';
 
-  // peeks: what a closed panel still shows
+  // the Breakdown sheet: one tab per former panel that has something to show
   const posCats = catIds.filter(id => byCat[id] > 0);
-  const catPeek = (posCats.length ? `<span class="stack" aria-hidden="true">${posCats.map(id => `<i style="width:${byCat[id] / catPos * 100}%;background:${catColor(catInfo(cur, id))}"></i>`).join('')}</span>` : '')
-    + (overN ? `<span class="over">${overN} over budget</span>` : posCats.length ? `<span>${esc(catInfo(cur, posCats[0]).name)}</span>` : `<span>${catIds.length} ${catIds.length === 1 ? 'category' : 'categories'}</span>`);
-  const topAcc = Object.keys(byAcc).filter(k => k !== NONE).sort((a, b) => byAcc[b] - byAcc[a])[0];
-  const accPeek = topAcc ? `<span>${esc(acctName(cur, topAcc))} ${minus(cur, byAcc[topAcc], {round: true})}</span>` : '';
-  const placePeek = `<span>${topPlaces.slice(0, 2).map(p => esc(p.label)).join(', ')}${topPlaces.length > 2 ? ` +${topPlaces.length - 2}` : ''}</span>`;
+  const strip = posCats.length ? `<div class="strip" aria-hidden="true">${posCats.map(id => `<i style="flex:${byCat[id]};background:${catColor(catInfo(cur, id))}"></i>`).join('')}</div>` : '';
+  const tabs = [
+    catIds.length && ['cat', 'Categories', strip + (B && bs.month !== sum ? `<p class="hint" style="margin:0 0 8px">Yearly bills and yearly budgets not counted in the monthly budget.</p>` : '') + catRows],
+    hasAcc && ['acc', 'Accounts', accRows],
+    inc && ['in', 'Money in', incRows],
+    (inv || T) && ['inv', 'Invested', invRows],
+    yRows.length && ['year', `Budgets ${year}`, yRows.map(r => r.html).join('')],
+    topPlaces.length && ['places', 'Places', `<div class="places">${topPlaces.map(p => `<span class="pill">${esc(p.label)} <b class="num">${money(cur, p.v, {round: true})}</b><span class="sub">${p.n}×</span></span>`).join('')}</div>`]
+  ].filter(Boolean);
+
+  // chips under the Spent card, each only when it has something to say
+  const dueSum = due.reduce((a, d) => a + d.last.amt, 0);
+  const dueLabel = [due.length ? `${due.length} due · ${money(cur, dueSum, {round: true})}` : '', owed.length ? `${owed.length} due back` : ''].filter(Boolean).join(' · ');
+  const overAll = overN + yOver;
+  const chips = [
+    dueLabel && `<button class="qchip due" data-act="due">${ic('repeat')}${dueLabel}</button>`,
+    tabs.length && `<button class="qchip" data-act="break">${ic('chart')}Breakdown</button>`,
+    overAll && `<button class="qchip over" data-act="break" data-tab="${overN ? 'cat' : 'year'}">${ic('alert')}${overAll} over</button>`
+  ].filter(Boolean).join('');
+
+  const left = B ? (bs.month > B ? `<b class="over">${money(cur, bs.month - B, {round: true})} over</b>` : `<b>${money(cur, B - bs.month, {round: true})}</b> left`) : '';
+  monthCache = {cur, month, due, owed, back, tabs,
+    stick: `<b>${MONTHS[+month.slice(5, 7) - 1]}</b><span><b class="num">${minus(cur, sum, {round: true})}</b> spent</span>${B ? budBar(bs.month, B, 'var(--accent)', mDone) + `<span class="num">${left}</span>` : ''}`};
 
   view.innerHTML = `${navHTML(monthName(month), 'mprev', 'mnext')}
   ${syncWarning()}
-  <section class="card" aria-label="Month total">
-    <div class="label">Spent in ${monthName(month, false)}</div>
-    <div class="big num">${minus(cur, sum, {round: true})}</div>
-    ${refunded ? `<div class="sub">after ${money(cur, refunded)} in refunds</div>` : ''}
-    <div class="sub">${delta}</div>
-    <div class="sub">${items.length} ${items.length === 1 ? 'entry' : 'entries'}</div>
-    ${budCard}
+  <section class="card sum" id="sumCard" aria-label="Month total">
+    <div class="top"><div><div class="k">Spent in ${monthName(month, false)}</div><div class="big num">${minus(cur, sum, {round: true})}</div></div>
+      ${B ? `<div class="right num">${left}<br>of ${money(cur, B, {round: true})}${togo ? ` · ${togo} ${togo === 1 ? 'day' : 'days'}` : ''}</div>` : ''}</div>
+    <div class="sub">${[delta, `${items.length} ${items.length === 1 ? 'entry' : 'entries'}`, refunded ? `after ${money(cur, refunded)} in refunds` : ''].filter(Boolean).join(' · ')}</div>
+    ${B ? budBar(bs.month, B, 'var(--accent)', mDone) : ''}
+    ${B && bs.month !== sum ? `<div class="sub" style="margin-top:6px">Budget counts ${minus(cur, bs.month, {round: true})}. Yearly bills and yearly budgets not counted.</div>` : ''}
     ${inSplit(cur, inc, sum, inv)}
   </section>
-  ${dueCard}
-  ${owedCard}
-  ${catIds.length ? fold('cat', 'By category', catPeek, catRows) : ''}
-  ${yRows.length ? fold('year', `Budgets ${year}`, yPeek, yRows.map(r => r.html).join('')) : ''}
-  ${inc ? fold('in', 'Money in', `<span class="in num">+${money(cur, inc, {round: true})}</span>`, incRows) : ''}
-  ${inv || T ? fold('inv', 'Invested', invPeek, invRows) : ''}
-  ${hasAcc ? fold('acc', 'By account', accPeek, accRows) : ''}
-  ${topPlaces.length ? fold('places', 'Top places', placePeek, `<div class="places">${topPlaces.map(p => `<span class="pill">${esc(p.label)} <b class="num">${money(cur, p.v, {round: true})}</b><span class="sub">${p.n}×</span></span>`).join('')}</div>`) : ''}
-  ${items.length ? `<div class="listhead"><h3>Entries</h3><span>${fcat ? `<button class="filterchip" data-act="filter" data-cat="${esc(fcat)}">${esc(catInfo(cur, fcat).name)} ✕</button>` : ''} ${facc ? `<button class="filterchip" data-act="facc" data-acc="${esc(facc)}">${esc(acctName(cur, facc))} ✕</button>` : ''}</span></div>${list || '<div class="empty">No entries match this filter.</div>'}`
-    : `<div class="card empty"><b>No spends in ${monthName(month, false)} yet</b>Tap + to add one.</div>`}
+  ${chips ? `<div class="qrow">${chips}</div>` : ''}
+  ${items.length ? `<div class="label"><span>Entries · ${items.length}</span><span>${fcat ? `<button class="filterchip" data-act="filter" data-cat="${esc(fcat)}">${esc(catInfo(cur, fcat).name)} ${ic('close', 'xs')}</button>` : ''} ${facc ? `<button class="filterchip" data-act="facc" data-acc="${esc(facc)}">${esc(acctName(cur, facc))} ${ic('close', 'xs')}</button>` : ''}</span></div>${list || '<div class="empty">No entries match this filter.</div>'}`
+    : `<div class="card empty" style="margin-top:16px"><b>No spends in ${monthName(month, false)} yet</b>Tap Add to add one.</div>`}
   `;
+  // open sheets follow the change; an empty Due sheet closes
+  if ($('#dueDlg').open) { if (due.length || owed.length) fillDue(); else closeDlg($('#dueDlg')); }
+  if ($('#breakDlg').open) fillBreak();
 }
 
-// A month panel that folds to one line; open or closed is kept per device in S.ui.folds.
-const FOLD_OPEN = {cat: true, in: false, inv: false, acc: false, places: false, year: false};
-function fold(id, title, peek, body) {
-  const open = (S.ui.folds || {})[id] ?? FOLD_OPEN[id];
-  return `<details class="card fold" data-fold="${id}"${open ? ' open' : ''}><summary><h3>${title}</h3><span class="peek" aria-hidden="true">${peek}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="foldbody">${body}</div></details>`;
+// Due sheet: the repeats due this month, then the spends with money due back.
+function openDue() { if (!monthCache) return; fillDue(); openDlg($('#dueDlg')); }
+function fillDue() {
+  const {cur, due, owed, back} = monthCache;
+  const skip = (act, id, label, title) => `<button class="iconbtn" data-act="${act}" data-id="${esc(id)}" aria-label="${esc(label)}" title="${title}">${ic('close', 's')}</button>`;
+  $('#dueTitle').textContent = `Due · ${monthName(monthCache.month, false)}`;
+  $('#dueBody').innerHTML = (due.length ? `<div class="label" style="margin-top:4px"><span>Due this month</span>${due.length > 1 ? `<button class="mini" data-act="dueall">Add all (${due.length})</button>` : ''}</div><div class="card rows">${
+    due.map(d => { const l = d.last, c = catOf(cur, l); const sub = [(KIND_LEAD[kindOf(l)] || '') + c.name, l.acc ? acctName(cur, l.acc) : '', l.rep === 'y' ? 'Yearly' : 'Monthly'].filter(Boolean).map(esc).join(' · ');
+      return `<div class="r">${disc(c.color, c.icon, c.name, true)}<span class="t"><b>${esc(l.title)}</b><span>${sub}</span></span><button class="mini num" data-act="dueedit" data-id="${esc(d.fixedId)}" aria-label="Change amount for ${esc(l.title)}">${money(cur, l.amt)}</button><button class="mini add" data-act="dueadd" data-id="${esc(d.fixedId)}">Add</button>${skip('dueskip', d.fixedId, `Skip ${l.title} this time`, 'Skip this time')}</div>`; }).join('')
+  }</div>` : '') + (owed.length ? `<div class="label"><span>Money due back</span></div><div class="card rows">${
+    owed.map(e => { const c = catInfo(cur, e.cat), got = back[e.id] || 0; const sub = [dayLabel(e.date), money(cur, e.amt), got ? `${money(cur, got)} back so far` : 'nothing back yet'].map(esc).join(' · ');
+      return `<div class="r">${catDisc(c, true)}<span class="t"><b>${esc(e.title)}</b><span>${sub}</span></span><button class="mini add" data-act="backadd" data-id="${esc(e.id)}">Add refund</button>${skip('backclear', e.id, `Clear money due back for ${e.title}`, 'Nothing more is due')}</div>`; }).join('')
+  }</div>` : '');
 }
-view.addEventListener('toggle', e => { const d = e.target; if (!d.matches || !d.matches('details.fold')) return; S.ui.folds = {...(S.ui.folds || {}), [d.dataset.fold]: d.open}; save(); }, true);
+// Breakdown sheet: the former folding panels as tabs; the open tab is kept per device in S.ui.folds.tab.
+function openBreak(tab) { if (!monthCache) return; if (tab) S.ui.folds = {...(S.ui.folds || {}), tab}; fillBreak(); openDlg($('#breakDlg')); }
+function fillBreak() {
+  const {tabs, month} = monthCache;
+  if (!tabs.length) { closeDlg($('#breakDlg')); return; }
+  const want = (S.ui.folds || {}).tab, open = tabs.find(t => t[0] === want) || tabs[0];
+  $('#breakTitle').textContent = `${monthName(month)}`;
+  $('#breakBody').innerHTML = `<div class="tabs" role="tablist" aria-label="Break down by">${tabs.map(t => `<button role="tab" data-act="btab" data-tab="${t[0]}" aria-selected="${t === open}">${esc(t[1])}</button>`).join('')}</div><div data-fold="${open[0]}">${open[2]}</div>`;
+}
+// The slim bar under the app bar: the Spent card's numbers once the card has scrolled away.
+function stickUpdate() {
+  const st = $('#stick'), card = S.ui.view === 'month' && $('#sumCard');
+  const show = !!card && card.getBoundingClientRect().bottom < $('.appbar').getBoundingClientRect().bottom;
+  if (show && monthCache && st.innerHTML !== monthCache.stick) st.innerHTML = monthCache.stick;
+  st.hidden = !show;
+}
+// The Add button shrinks to + while the page scrolls down and grows back on the way up.
+let lastY = 0;
+addEventListener('scroll', () => { const y = scrollY; $('#addBtn').classList.toggle('small', y > 80 && y > lastY); lastY = y; stickUpdate(); }, {passive: true});
 
 function entryRow(cur, e, back) {
   const k = kindOf(e), c = catOf(cur, e);
   const acc = e.acc ? (k === 'income' ? 'into ' : '') + acctName(cur, e.acc) + (e.via && k === 'spend' ? ' · ' + viaName(e.via) : '') : k === 'spend' ? viaName(e.via) : '';
   const rep = e.rep === 'm' ? '↻ Monthly' : e.rep === 'y' ? '↻ Yearly' : '';
-  let lead = c.name, amt = money(cur, e.amt), cls = 'a';
+  let lead = c.name, amt = money(cur, e.amt), cls = 'a', dsc = disc(c.color, c.icon, c.name);
   if (k === 'income') { lead = KIND_LEAD[k] + c.name; amt = '+' + amt; cls = 'a in'; }
   else if (k === 'invest') { lead = KIND_LEAD[k] + c.name; cls = 'a inv'; }
   else if (k === 'refund') {
     const sp = e.of && S.entries[e.of];
     lead = e.of ? (sp && !sp.deleted ? ((e.title || '').includes(sp.title) ? 'Refund' : `Refund of ${sp.title}`) : 'Refund · original deleted') : 'Refund';
     if (!e.of || !sp || sp.deleted || sp.cat !== e.cat) lead += ' · ' + c.name;
-    amt = '−' + amt; cls = 'a in';
+    amt = '−' + amt; cls = 'a in'; dsc = disc('var(--ok)', 'undo');
   }
   const extra = k === 'spend' ? [back[e.id] ? `↩ ${money(cur, back[e.id])} back` : '', e.back ? 'Money due back' : ''] : [];
   const sub = [lead, acc, rep, ...extra, e.place, e.note].filter(Boolean).map(esc).join(' · ');
-  return `<button class="entry" data-act="edit" data-id="${esc(e.id)}"><i class="sw" style="background:${c.color}" aria-hidden="true"></i><span class="t"><div>${esc(e.title || c.name)}</div><div class="s">${sub}</div></span><span class="${cls}">${amt}</span></button>`;
+  return `<button class="entry" data-act="edit" data-id="${esc(e.id)}">${dsc}<span class="t"><div>${esc(e.title || c.name)}</div><div class="s">${sub}</div></span><span class="${cls}">${amt}</span></button>`;
 }
 
 function renderYear() {
@@ -902,8 +1087,11 @@ function renderYear() {
   // investment target: finished months with entries; the running month counts once the target is met
   const T = S.vcats[cur].target || 0;
   const tMonths = T ? MONTHS.map((_, i) => i).filter(i => { const m = `${year}-${pad(i + 1)}`; return any.has(i) && (m < cm || (m === cm && invs[i] >= T)); }) : [];
-  const tLine = tMonths.length ? `<div class="sub" style="margin-top:6px">Investment target of ${money(cur, T, {round: true})} met in <b>${tMonths.filter(i => invs[i] >= T).length} of ${tMonths.length}</b> ${tMonths.length === 1 ? 'month' : 'months'}</div>` : '';
-  const budgets = (B && past.length) || yRows.length ? `<section class="card"><h3>Budgets</h3>${B && past.length ? `<div class="sub" style="margin-bottom:6px">Within the monthly budget of ${money(cur, B, {round: true})} in <b>${within} of ${past.length}</b> ${past.length === 1 ? 'month' : 'months'}</div>` : ''}${yRows.map(r => r.html).join('')}</section>` : '';
+  const nOf = (k, n) => `<b>${k} of ${n}</b> ${n === 1 ? 'month' : 'months'}`;
+  const goals = [B && past.length ? `Within the monthly budget of ${money(cur, B, {round: true})} in ${nOf(within, past.length)}` : '',
+    tMonths.length ? `Investment target of ${money(cur, T, {round: true})} met in ${nOf(tMonths.filter(i => invs[i] >= T).length, tMonths.length)}` : ''].filter(Boolean);
+  const tLine = goals.length ? `<div class="sub" id="yGoals" style="margin-top:6px">${goals.map(g => `<span>${g}</span>`).join(' · ')}</div>` : '';
+  const budgets = yRows.length ? `<section class="card"><h3>Budgets</h3>${yRows.map(r => r.html).join('')}</section>` : '';
   const order = (byAcc ? accts(cur) : cats(cur)).map(c => c.id);
   const catIds = Object.keys(grid).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const cellMax = Math.max(1, ...catIds.flatMap(id => grid[id]));
@@ -913,21 +1101,24 @@ function renderYear() {
 
   view.innerHTML = `${navHTML(String(year), 'yprev', 'ynext')}
   ${syncWarning()}
-  <section class="card">
-    <div class="label">Spent in ${year}</div>
+  <section class="card sum" aria-label="Year total">
+    <div class="k">Spent in ${year}</div>
     <div class="big num">${minus(cur, sum, {round: true})}</div>
     <div class="sub">${used ? `Average ${minus(cur, sum / used, {round: true})} per month across ${used} month${used > 1 ? 's' : ''} with spends` : inc || inv ? 'No spends recorded this year' : 'Nothing recorded this year'}</div>
     ${inSplit(cur, inc, sum, inv)}
     ${tLine}
   </section>
   ${budgets}
-  ${used || inc ? `<section class="card"><h3>Monthly total</h3><div class="chart" id="yChart"></div><div class="caption">${inc ? 'Bars: spent. Green line: money in. ' : ''}Tap a month to open it.</div></section>
-  ${used ? `<section class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><h3 style="margin:0">Breakdown (${CURS[cur].sym})</h3><div class="seg" role="tablist" aria-label="Break down by"><button role="tab" data-act="grid" data-g="cat" aria-selected="${!byAcc}">Category</button><button role="tab" data-act="grid" data-g="acc" aria-selected="${byAcc}">Account</button></div></div><div class="gridwrap"><table class="grid">
+  ${used || inc ? `<section class="card"><h3>Monthly total</h3><div class="chart" id="yChart"></div><div class="caption">${inc ? 'Bars: spent. Dashed green line: money in. ' : ''}Tap a month to open it.</div></section>
+  ${used ? `<section class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px"><h3 style="margin:0">Breakdown (${CURS[cur].sym})</h3><div class="seg sm" role="tablist" aria-label="Break down by"><button role="tab" data-act="grid" data-g="cat" aria-selected="${!byAcc}">Category</button><button role="tab" data-act="grid" data-g="acc" aria-selected="${byAcc}">Account</button></div></div><div class="gridwrap"><table class="grid">
     <thead><tr><th scope="col">${byAcc ? 'Account' : 'Category'}</th>${MONTHS.map(m => `<th scope="col">${m}</th>`).join('')}<th scope="col">Total</th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><td>Total</td>${months.map(v => `<td>${v ? minus(cur, v, {compact: true, plain: true}) : '–'}</td>`).join('')}<td>${minus(cur, sum, {compact: true, plain: true})}</td></tr></tfoot>
   </table></div><div class="caption">Darker cells mean more spent. Tap a cell to see those entries.</div></section>` : ''}` : ''}`;
   if (used || inc) drawYearChart($('#yChart'), months, cur, year, inc ? incs : null);
+  // the grid opens on the latest months: this month of the running year, else December and the total
+  const gw = $('.gridwrap', view);
+  if (gw) { const th = $$('thead th', gw)[year === +todayStr().slice(0, 4) ? +todayStr().slice(5, 7) : 13]; if (th) gw.scrollLeft = th.offsetLeft + th.offsetWidth - gw.clientWidth; }
 }
 
 function niceStep(raw) { if (raw <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
@@ -954,7 +1145,7 @@ function drawYearChart(el, minorVals, cur, year, incMinor) {
     s += `<text class="tick" x="${cx}" y="${H - 5}" text-anchor="middle" ${isCur ? 'style="font-weight:700;fill:var(--ink)"' : ''}>${W < 420 ? MONTHS[i][0] : MONTHS[i]}</text>`;
     const label = `${MONTHS[i]} ${year}: ${tipText(i)}`;
     s += `<rect class="hit" x="${padL + slot * i}" y="${padT}" width="${slot}" height="${ih}" tabindex="0" role="button" aria-label="${esc(label)}" data-i="${i}"/>`;
-    if (v > 0) { const h = Math.max(2, padT + ih - y(v)); s += `<path class="barm" d="${barPath(cx - bw / 2, padT + ih - h, bw, h, 4)}"/>`; }
+    if (v > 0) { const h = Math.max(2, padT + ih - y(v)); s += `<path class="barm${isCur ? ' now' : ''}" d="${barPath(cx - bw / 2, padT + ih - h, bw, h, 6)}"/>`; }
     else s += `<path class="barm" d="" />`;
   });
   if (incv) {
@@ -981,7 +1172,7 @@ function drawYearChart(el, minorVals, cur, year, incMinor) {
     r.addEventListener('pointerleave', hide);
     r.addEventListener('focus', () => show(i));
     r.addEventListener('blur', hide);
-    const go = () => { S.ui.month = `${year}-${pad(i + 1)}`; S.ui.view = 'month'; S.ui.cat = null; save(); render(); scrollTo(0, 0); };
+    const go = () => { S.ui.month = `${year}-${pad(i + 1)}`; S.ui.cat = null; goTab('month'); };
     r.addEventListener('click', go);
     r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
@@ -989,25 +1180,48 @@ function drawYearChart(el, minorVals, cur, year, incMinor) {
 let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.ui.view === 'year') render(); }, 150); });
 
 /* ---------- view actions ---------- */
-view.addEventListener('click', e => {
+// One handler for the month and year views and the month's sheets (Due, Breakdown).
+function onAct(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const a = b.dataset.act;
+  const a = b.dataset.act, sheet = b.closest('dialog');
   if (a === 'mprev' || a === 'mnext') { S.ui.month = shiftMonth(S.ui.month, a === 'mprev' ? -1 : 1); S.ui.cat = S.ui.acc = null; }
   else if (a === 'yprev' || a === 'ynext') { S.ui.year += a === 'yprev' ? -1 : 1; }
-  else if (a === 'filter') { S.ui.cat = S.ui.cat === b.dataset.cat ? null : b.dataset.cat; }
-  else if (a === 'facc') { S.ui.acc = S.ui.acc === b.dataset.acc ? null : b.dataset.acc; }
+  else if (a === 'filter' || a === 'facc') {
+    if (a === 'filter') S.ui.cat = S.ui.cat === b.dataset.cat ? null : b.dataset.cat; else S.ui.acc = S.ui.acc === b.dataset.acc ? null : b.dataset.acc;
+    if (sheet) closeDlg(sheet);   // a row of the Breakdown sheet filters the entries under it
+  }
   else if (a === 'grid') { S.ui.grid = b.dataset.g; }
   else if (a === 'edit') { openEntry(S.entries[b.dataset.id]); return; }
   else if (a === 'sync') { openSync(); return; }
   else if (a === 'reconnect' || a === 'pass') { folderSync(false).then(m => toast(plain(m))).catch(e => { if (e.name !== 'AbortError') toast(e.message || String(e)); }); return; }
+  else if (a === 'due') { openDue(); return; }
+  else if (a === 'break') { openBreak(b.dataset.tab); return; }
+  else if (a === 'btab') { S.ui.folds = {...(S.ui.folds || {}), tab: b.dataset.tab}; save(); fillBreak(); return; }
   else if (a === 'dueadd' || a === 'dueskip' || a === 'dueedit' || a === 'dueall') { dueAction(a, b.dataset.id); return; }
   else if (a === 'backadd') { openEntry(null, null, null, {side: 'in', of: b.dataset.id}); return; }
   else if (a === 'backclear') { backClear(b.dataset.id); return; }
-  else if (a === 'cell') { S.ui.month = `${S.ui.year}-${pad(+b.dataset.m + 1)}`; S.ui.cat = b.dataset.cat || null; S.ui.acc = b.dataset.acc || null; S.ui.view = 'month'; save(); render(); scrollTo(0, 0); return; }
+  else if (a === 'cell') { S.ui.month = `${S.ui.year}-${pad(+b.dataset.m + 1)}`; S.ui.cat = b.dataset.cat || null; S.ui.acc = b.dataset.acc || null; goTab('month'); return; }
   save(); render();
-});
+}
+view.addEventListener('click', onAct);
+$('#dueDlg').addEventListener('click', onAct);
+$('#breakDlg').addEventListener('click', onAct);
+['due', 'break'].forEach(k => $(`#${k}Dlg`).addEventListener('close', () => { $(`#${k}Body`).innerHTML = ''; }));
 $('#curTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.cur = b.dataset.cur; S.ui.cat = S.ui.acc = null; save(); render(); });
-$('#viewTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.view = b.dataset.view; if (b.dataset.view === 'year') S.ui.year = +S.ui.month.slice(0, 4); save(); render(); });
+// Bottom bar. Year and Settings sit one step above Month in the history, so the phone's Back goes
+// to Month once no sheet or page is open.
+let tabBack = false;
+function goTab(v) {
+  if (v === S.ui.view) { render(); scrollTo(0, 0); return; }
+  if (v === 'year') S.ui.year = +S.ui.month.slice(0, 4);
+  if (v === 'settings') { setCur = S.ui.cur; refreshEnv(); }
+  S.ui.view = v;
+  const onTab = history.state && history.state.tab;
+  if (v !== 'month') { if (onTab) history.replaceState({tab: v}, ''); else history.pushState({tab: v}, ''); }
+  else if (onTab) { tabBack = true; history.back(); }
+  save(); render(); scrollTo(0, 0);
+}
+$('#viewTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTab(b.dataset.view); });
 
 const KITA_RE = /(^|[^a-z])(kita|kindergarten|daycare|creche|krippe)($|[^a-z])/i;
 function kidsTarget(e) { return KITA_RE.test(`${e.title || ''} ${e.place || ''}`) ? 'basics' : 'shopping'; }
@@ -1080,7 +1294,13 @@ $$('dialog:not(#lockDlg)').forEach(d => {
   });
   d.addEventListener('click', e => { if (e.target === d) closeDlg(d); if (e.target.closest('[data-close]')) closeDlg(d); });
 });
-addEventListener('popstate', () => { if (dlgBack) { dlgBack = false; return; } const d = dlgStack[dlgStack.length - 1]; if (d) d.close(); });
+addEventListener('popstate', () => {
+  if (dlgBack) { dlgBack = false; return; }
+  if (tabBack) { tabBack = false; return; }
+  const d = dlgStack[dlgStack.length - 1];
+  if (d) d.close();
+  else if (S.ui.view !== 'month') { S.ui.view = 'month'; save(); render(); scrollTo(0, 0); }
+});
 
 /* ---------- entry dialog ---------- */
 const F = {dlg: $('#entryDlg'), amount: $('#fAmount'), title: $('#fTitle'), place: $('#fPlace'), date: $('#fDate'), note: $('#fNote'), err: $('#fErr'), cats: $('#fCats')};
@@ -1150,6 +1370,17 @@ function sideUI() {
     const got = backMap(cur, editing && editing.id)[link.id] || 0;
     $('#fOfInfo').textContent = `Takes money off ${catInfo(cur, link.cat).name}. Refunded so far: ${money(cur, got)} of ${money(cur, link.amt)}.`;
   } else $('#fOfInfo').textContent = refund ? 'Link it to the spend, or pick the category below.' : '';
+  // an edited spend shows its linked refunds
+  const bi = $('#fBackInfo'), got = editing && kindOf(editing) === 'spend' ? backMap(cur)[editing.id] || 0 : 0;
+  bi.hidden = !got;
+  if (got) $('span', bi).textContent = `${money(cur, got)} refunded so far` + (editing.back && got < editing.amt ? ` · ${money(cur, editing.amt - got)} still due back` : '');
+  moreSummary();
+}
+// The summary line of "More details": what is set inside it, or what it holds.
+function moreSummary() {
+  const r = picked(F.rep), rep = !$('#fRepBox').hidden && (r === 'm' ? 'Monthly' : r === 'y' ? 'Yearly' : '');
+  const parts = [side === 'out' ? viaName(picked(F.via)) : '', rep, side === 'out' && F.back.getAttribute('aria-checked') === 'true' ? 'Money due back' : '', F.place.value.trim(), F.note.value.trim()].filter(Boolean);
+  $('#fMoreSum').textContent = parts.length ? parts.join(' · ') : side === 'out' ? 'Via, repeats, money due back, place, note' : $('#fRepBox').hidden ? 'Place, note' : 'Repeats, place, note';
 }
 // last account used on the open side, per tab
 const LAST_ACC = {out: 'lastAcc', in: 'lastAccIn', inv: 'lastAccInv'};
@@ -1191,9 +1422,10 @@ function openEntry(entry, keepDate, pre, opt = {}) {
   if (ofSp) { catTouched = accTouched = true; }
   fillOf(cur, entry ? entry.of || '' : ofSp ? ofSp.id : '');
   pick(F.rcats, isRefund && src && !src.of ? src.cat : '');
-  F.back.setAttribute('aria-pressed', !!(entry && entry.back));
-  $('#fCalc').textContent = ''; F.err.textContent = '';
+  F.back.setAttribute('aria-checked', !!(entry && entry.back));
+  $('#fCalc').textContent = ''; F.err.textContent = ''; $('#fAmountHint').hidden = !!F.amount.value;
   $('#fDelete').hidden = !entry; $('#fSaveMore').hidden = !!entry || !!pre;
+  $('#fMore').open = !!((entry && (entry.rep || entry.back || entry.place || entry.note)) || pre);
   sideUI();
   syncDateChips();
   F.dlg.querySelector('.dlgbody').scrollTop = 0;
@@ -1206,23 +1438,26 @@ function resetForAnother() {
   F.amount.value = F.title.value = F.place.value = F.note.value = '';
   F.cats.querySelectorAll('input').forEach(r => { r.checked = false; });
   F.rcats.querySelectorAll('input').forEach(r => { r.checked = false; });
-  F.of.value = ''; F.back.setAttribute('aria-pressed', 'false');
-  $('#fCalc').textContent = ''; F.err.textContent = '';
+  F.of.value = ''; F.back.setAttribute('aria-checked', 'false');
+  $('#fCalc').textContent = ''; F.err.textContent = ''; $('#fAmountHint').hidden = false;
   fillDatalists(S.ui.cur); sideUI(); F.amount.focus();
 }
 function autoCat() { if (catTouched) return; const id = suggestCat(sheetCur(), F.title.value, F.place.value, side); if (id) { setCat(id); sideUI(); } }
-F.title.addEventListener('input', () => { autoCat(); autoAcc(); });
-F.place.addEventListener('input', () => { autoCat(); autoAcc(); });
+F.title.addEventListener('input', () => { autoCat(); autoAcc(); moreSummary(); });
+F.place.addEventListener('input', () => { autoCat(); autoAcc(); moreSummary(); });
 F.cats.addEventListener('change', () => { catTouched = true; F.err.textContent = ''; sideUI(); });
 F.rcats.addEventListener('change', () => { F.err.textContent = ''; });
 F.of.addEventListener('change', () => { const sp = S.entries[F.of.value]; if (sp && !accTouched) pick(F.accs, sp.acc); sideUI(); });
 $('#fKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.k !== side) setSide(b.dataset.k); });
-F.back.addEventListener('click', () => F.back.setAttribute('aria-pressed', F.back.getAttribute('aria-pressed') !== 'true'));
+F.back.addEventListener('click', () => { F.back.setAttribute('aria-checked', F.back.getAttribute('aria-checked') !== 'true'); moreSummary(); });
+[F.via, F.rep].forEach(box => box.addEventListener('change', moreSummary));
+F.note.addEventListener('input', moreSummary);
 // Add refund on a spend's sheet: the same sheet turns into a refund linked to it.
 $('#fRefund').addEventListener('click', () => { if (editing && kindOf(editing) === 'spend') openEntry(null, null, null, {side: 'in', of: editing.id}); });
 F.amount.addEventListener('input', () => {
   const cur = sheetCur(); const v = parseAmount(F.amount.value);
   $('#fCalc').textContent = F.amount.value.includes('+') && isFinite(v) ? '= ' + money(cur, v) : '';
+  $('#fAmountHint').hidden = !!F.amount.value;
 });
 F.amount.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); F.title.focus(); } });
 $('#dToday').addEventListener('click', () => { F.date.value = todayStr(); syncDateChips(); });
@@ -1251,7 +1486,7 @@ function saveEntry(again) {
   Object.assign(e, {date: F.date.value, amt, title, cat, acc, via, rep: repv, place: F.place.value.trim(), note: F.note.value.trim(), updated: now});
   if (side === 'in') e.kind = refund ? 'refund' : 'income'; else if (side === 'inv') e.kind = 'invest'; else delete e.kind;
   if (sp) e.of = sp.id; else delete e.of;
-  if (side === 'out' && F.back.getAttribute('aria-pressed') === 'true') e.back = true; else delete e.back;
+  if (side === 'out' && F.back.getAttribute('aria-checked') === 'true') e.back = true; else delete e.back;
   S.ui[LAST_ACC[side]] = {...(S.ui[LAST_ACC[side]] || {}), [cur]: acc};
   if (side === 'out') S.ui.lastVia = {...(S.ui.lastVia || {}), [cur]: via};
   delete e.deleted;
@@ -1564,40 +1799,43 @@ $('#fileIn').addEventListener('change', async e => {
   if (pullTarget) { pullTarget.innerHTML = msg; pullTarget.hidden = false; } else toast(plain(msg));
 });
 const ago = t => { if (!t) return 'never'; const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`; const h = Math.round(m / 60); if (h < 24) return `${h} h ago`; return `${Math.round(h / 24)} days ago`; };
+// The Sync page: the state first (one word and a colour), the privacy strip, the facts, the buttons,
+// then problems as banners and the explanation folded.
 async function openSync(msg) {
   const body = $('#syncBody'); const n = Object.keys(S.dirty).length;
   const h = canFolder ? await store.get('dir') : null;
-  const status = `<div class="kv"><span>This device</span><span>${esc(S.device)} → ${esc(fileName())}</span></div>
-    <div class="kv"><span>Not synced yet</span><span>${n} change${n === 1 ? '' : 's'}</span></div>
+  const paused = needReconnect || (folderOK && (!!writeErr || !crypt));
+  const changes = `${n} change${n === 1 ? '' : 's'}`;
+  const st = !canFolder ? (n ? ['var(--warnink)', 'cloud', `${changes} not pushed`, `Last push ${ago(S.lastPush)}`] : ['var(--ok)', 'cloudCheck', 'Nothing to push', `Last push ${ago(S.lastPush)}`])
+    : !h ? ['var(--c0)', 'cloud', 'Not connected', 'Connect a cloud folder to sync your devices']
+    : paused ? ['var(--warnink)', 'cloudOff', 'Paused', needReconnect ? 'The folder needs your permission again' : writeErr || 'Needs the sync passphrase']
+    : syncState().attn ? ['var(--warnink)', 'cloud', 'Needs attention', folderInfo.adopt ? 'Another device uses a newer passphrase' : "A file in the folder can't be read"]
+    : n ? ['var(--warnink)', 'cloud', `${changes} waiting`, `Last sync ${ago(S.lastPush)}`]
+    : ['var(--ok)', 'cloudCheck', 'Up to date', `Synced ${ago(S.lastPush)}`];
+  const state = `<div class="card state">${disc(st[0], st[1])}<div><b>${esc(st[2])}</b><div class="sub">${esc(st[3])}</div></div></div>`;
+  const privacy = crypt ? `<div class="banner ok">${ic('shield', 's')}<div>Encrypted with your passphrase<small>${canFolder && !h ? 'Nothing is written until you connect a folder' : `Only your ${canFolder ? 'folder holds' : 'cloud app gets'} the files`}. Spends has no server.</small></div></div>`
+    : `<div class="banner warn">${ic('alert', 's')}<span>No sync passphrase on this device yet, so it writes no sync file. Spends has no server.</span></div>`;
+  const facts = `<div class="card rows">
+    <div class="kv"><span>This device</span><span>${esc(S.device)} → ${esc(fileName())}</span></div>
+    ${canFolder ? `<div class="kv"><span>Sync folder</span><span>${h ? esc(h.name) + (folderOK ? ' · auto-save on' : ' · paused') : 'not connected'}</span></div>` : ''}
+    <div class="kv"><span>Not synced yet</span><span>${changes}</span></div>
     <div class="kv"><span>Last sync</span><span>${ago(S.lastPush)}</span></div>
-    <div class="kv"><span>Encryption</span><span>${crypt ? 'on (passphrase set on this device)' : 'off: set a passphrase'}</span></div>`;
+    <div class="kv"><span>Encryption</span><span>${crypt ? 'on (passphrase set on this device)' : 'off: set a passphrase'}</span></div></div>`;
   const fi = folderInfo;
   const files = canFolder && h && folderOK ? `
-    ${fi.plain.length ? `<div class="section">Plain files in this folder</div>
-      ${fi.plain.map(n => `<div class="kv"><span>${esc(n)}</span></div>`).join('')}
-      <p class="hint">Written by a device not on 1.4 yet, or no longer used. Anyone with access to your cloud can read them.</p>
-      ${crypt ? '<button class="btn block" id="sRmPlain">Remove plain copies</button>' : ''}` : ''}
-    ${fi.locked.length ? `<div class="section">Can't read</div>
-      ${fi.locked.map(x => `<div class="kv" style="flex-direction:column;gap:0"><span>${esc(x.name)}</span><span class="hint" style="margin-top:2px">${esc(x.why)}</span></div>`).join('')}` : ''}` : '';
-  if (canFolder) {
-    body.innerHTML = `${status}
-      <div class="kv"><span>Sync folder</span><span>${h ? '📁 ' + esc(h.name) + (folderOK ? ' · auto-save on' : ' · paused') : 'not connected'}</span></div>
-      <div class="result" id="syncRes" hidden></div>
-      <div class="tools" style="flex-direction:column">
-        <button class="btn primary block" id="sFolder">${h ? 'Sync now' : 'Connect cloud folder and sync'}</button>
-        ${h ? '<button class="btn block" id="sRepick">Choose a different folder</button>' : ''}
-      </div>
-      <p class="hint">Pick the local folder that your cloud app keeps in sync with your other devices. After that, every change is saved to <code>${esc(fileName())}</code> automatically, encrypted with your sync passphrase, and files from your other devices are read whenever the app opens. <b>Sync now</b> does both straight away.</p>
-      ${files}`;
-  } else {
-    body.innerHTML = `${status}
-      <div class="result" id="syncRes" hidden></div>
-      <div class="tools" style="flex-direction:column">
-        <button class="btn primary block" id="sPush">Push to cloud</button>
-        <button class="btn block" id="sPull">Pull from cloud</button>
-      </div>
-      <p class="hint"><b>Push</b> shares this device's file, encrypted with your sync passphrase. Choose your cloud app and save it into your sync folder, replacing the old copy.<br><b>Pull</b> opens your other device's file (e.g. spends-ubuntu.json) and merges it here. Nothing is ever lost: entries are matched by ID.</p>`;
-  }
+    ${fi.plain.length ? `<div class="banner warn">${ic('alert', 's')}<div><b>Plain files in this folder</b><br>${fi.plain.map(esc).join(', ')}: written by a device not on 1.4 yet, or no longer used. Anyone with access to your cloud can read them.
+      ${crypt ? '<div style="margin-top:8px"><button class="btn" id="sRmPlain" style="text-decoration:none">Remove plain copies</button></div>' : ''}</div></div>` : ''}
+    ${fi.locked.length ? `<div class="banner danger">${ic('alert', 's')}<div><b>Can't read</b>${fi.locked.map(x => `<div style="margin-top:4px">${esc(x.name)}: <span class="sub">${esc(x.why)}</span></div>`).join('')}
+      ${fi.joinFrom || fi.adopt ? '<div style="margin-top:8px"><button class="btn" id="sLockedPass">Enter passphrase</button></div>' : ''}</div></div>` : ''}` : '';
+  const how = canFolder ? `Pick the local folder that your cloud app keeps in sync with your other devices. After that, every change is saved to <code>${esc(fileName())}</code> automatically, encrypted with your sync passphrase, and files from your other devices are read whenever the app opens. <b>Sync now</b> does both straight away.`
+    : `<b>Push</b> shares this device's file, encrypted with your sync passphrase. Choose your cloud app and save it into your sync folder, replacing the old copy.<br><b>Pull</b> opens your other device's file (e.g. spends-ubuntu.json) and merges it here. Nothing is ever lost: entries are matched by ID.`;
+  body.innerHTML = `${state}${privacy}${facts}
+    <div class="result" id="syncRes" hidden></div>
+    <div class="tools col">${canFolder
+      ? `<button class="btn primary block" id="sFolder">${ic('sync')}${h ? 'Sync now' : 'Connect cloud folder and sync'}</button>${h ? '<button class="btn block" id="sRepick">Choose a different folder</button>' : ''}`
+      : '<button class="btn primary block" id="sPush">Push to cloud</button><button class="btn block" id="sPull">Pull from cloud</button>'}</div>
+    ${files}
+    <details class="more"><summary><div><b>How sync works</b><span>Each device writes its own file; all are read when the app opens</span></div>${ic('down', 'chev')}</summary><div class="morebody"><p class="hint" style="margin-top:0">${how}</p></div></details>`;
   const res = $('#syncRes', body);
   if (msg) { res.innerHTML = msg; res.hidden = false; }
   const run = async fn => { try { const m = await fn(); if (m) { res.innerHTML = m; res.hidden = false; } } catch (e) { if (e.name !== 'AbortError') { res.innerHTML = '⚠️ ' + esc(e.message || e); res.hidden = false; } } };
@@ -1605,6 +1843,7 @@ async function openSync(msg) {
     $('#sFolder', body).onclick = () => run(async () => { openSync(await folderSync(false)); });
     const rp = $('#sRepick', body); if (rp) rp.onclick = () => run(async () => { openSync(await folderSync(true)); });
     const rm = $('#sRmPlain', body); if (rm) rm.onclick = () => run(async () => { const m = await removePlain(); if (m) openSync(m); });
+    const lp = $('#sLockedPass', body); if (lp) lp.onclick = () => run(async () => { openSync(await folderSync(false)); });
   } else {
     $('#sPush', body).onclick = () => run(pushFile);
     $('#sPull', body).onclick = () => { pullTarget = res; $('#fileIn').click(); };
@@ -1612,175 +1851,232 @@ async function openSync(msg) {
   openDlg($('#syncDlg'));
 }
 $('#syncBtn').addEventListener('click', () => openSync());
+$('#syncDlg').addEventListener('close', () => render());
 
 /* ---------- settings ---------- */
+// Settings is a view: five groups of short rows. Each list opens its own page (#pageDlg); a row of a
+// list, the device name and Delete all data open a small sheet (#itemDlg).
 let installEvt = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
-async function openSettings() {
-  const cur = S.ui.cur; const body = $('#setBody');
-  const counts = {}, icounts = {}, vcounts = {};
-  live(cur).forEach(e => { const m = {income: icounts, invest: vcounts}[kindOf(e)] || counts; m[e.cat] = (m[e.cat] || 0) + 1; });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (S.ui.view === 'settings') render(); });
+let setCur = 'EUR';   // the tab whose lists Settings edits; it starts on the tab you came from
+let envInfo = {persisted: false, lockAvail: false};
+// Both answers are async: render with the last ones, then again when they changed.
+async function refreshEnv() {
   const persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false;
-  const lockRow = lockOn() || await lockAvail();
-  body.innerHTML = `
-    <div class="section">This device</div>
-    <div class="field"><label for="sDev">Device name (used for the sync file name)</label>
-      <input class="inp" id="sDev" value="${esc(S.device)}" autocomplete="off"><div class="hint">File: <span id="sDevFile">${esc(fileName())}</span>. Give each device its own name.</div></div>
-    <div class="field"><span class="flabel">Theme</span><div class="seg" id="sTheme" role="tablist">${['system', 'light', 'dark'].map(t => `<button role="tab" data-t="${t}" aria-selected="${S.ui.theme === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
-    ${lockRow ? lockSettings() : ''}
-    ${installEvt ? '<button class="btn block" id="sInstall">Install as app</button>' : ''}
-    <div class="section">Categories · ${CURS[cur].sym} ${cur} tab</div>
-    <div id="sCats">${cats(cur).map((c, i) => `<div class="catedit"><i class="sw" style="background:${catColor(c)}"></i><input class="inp" data-i="${i}" value="${esc(c.name)}" aria-label="Category name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(c.name)}" ${counts[c.id] ? `title="Used by ${counts[c.id]} entries"` : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
-    <div class="row2" style="margin-top:6px"><input class="inp" id="sNewCat" placeholder="New category" autocomplete="off"><button class="btn" id="sAddCat">Add</button></div>
-    <div class="hint">Each tab has its own categories. Switch tabs to edit the other one. A category that's in use can be renamed but not removed.</div>
-    <div class="section">Budgets · ${CURS[cur].sym} ${cur} tab</div>
-    <div id="sBuds">
-      <div class="budedit"><span class="nm">Monthly, all categories</span><input class="inp num" data-bk="budget" inputmode="decimal" autocomplete="off" value="${budStr(S.cats[cur].budget)}" placeholder="None" aria-label="Monthly budget for all categories"><span class="mini" style="visibility:hidden" aria-hidden="true">/ month</span></div>
-      <div class="budedit"><span class="nm">Yearly bills</span><input class="inp num" data-bk="ybudget" inputmode="decimal" autocomplete="off" value="${budStr(S.cats[cur].ybudget)}" placeholder="None" aria-label="Budget for yearly bills"><span class="mini" style="visibility:hidden" aria-hidden="true">/ month</span></div>
-      ${cats(cur).map((c, i) => `<div class="budedit"><span class="nm"><i class="sw" style="background:${catColor(c)}"></i>${esc(c.name)}</span><input class="inp num" data-b="${i}" inputmode="decimal" autocomplete="off" value="${budStr(c.budget)}" placeholder="None" aria-label="Budget for ${esc(c.name)}"><button type="button" class="mini" data-per="${i}" aria-label="Budget period for ${esc(c.name)}">${c.per === 'y' ? '/ year' : '/ month'}</button></div>`).join('')}
+  const avail = await lockAvail();
+  if (persisted !== envInfo.persisted || avail !== envInfo.lockAvail) { envInfo = {persisted, lockAvail: avail}; if (S.ui.view === 'settings') render(); }
+}
+const row = (go, icon, title, sub, id = '') => `<button class="r" data-go="${go}"${id ? ` id="${id}"` : ''}><span class="ico">${ic(icon)}</span><span class="t"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</span>${ic('next', 'chev')}</button>`;
+const names = list => list.map(x => x.name).join(', ');
+function renderSettings() {
+  const cur = setCur, C = S.cats[cur], nb = cats(cur).filter(c => c.budget > 0).length, T = S.vcats[cur].target;
+  const buds = [C.budget ? `${money(cur, C.budget, {round: true})} a month` : '', C.ybudget ? `${money(cur, C.ybudget, {round: true})} yearly bills` : '', nb ? `${nb} ${nb === 1 ? 'category' : 'categories'}` : ''].filter(Boolean).join(' · ') || 'None set';
+  const on = lockOn(), after = lockAfter(), folder = dirHandle && dirHandle.name;
+  view.innerHTML = `
+    <div class="label" style="margin-top:8px"><span>Lists and budgets</span><div class="seg sm" role="tablist" aria-label="Tab to edit" id="setCur">${Object.keys(CURS).map(c => `<button role="tab" data-cur="${c}" aria-selected="${c === cur}">${CURS[c].sym} ${c}</button>`).join('')}</div></div>
+    <div class="card rows">
+      ${row('cats', 'tag', 'Categories', `${cats(cur).length} · ${esc(names(cats(cur)))}`)}
+      ${row('buds', 'target', 'Budgets', esc(buds))}
+      ${row('accs', 'card', 'Accounts', esc(names(accts(cur))))}
+      ${row('icats', 'arrowIn', 'Money in types', esc(names(icats(cur))))}
+      ${row('vcats', 'trend', 'Investments', `${vcats(cur).length} types${T ? ` · target ${money(cur, T, {round: true})} a month` : ''}`)}
     </div>
-    <div class="hint">Same amount every month or year, empty = no budget. Monthly budgets leave out yearly repeats (they count under Yearly bills) and categories with a yearly budget. Give irregular spending such as Travel a yearly budget.</div>
-    <div class="section">Accounts · ${CURS[cur].sym} ${cur} tab</div>
-    <div id="sAccs">${accts(cur).map((a, i) => `<div class="catedit"><input class="inp" data-i="${i}" value="${esc(a.name)}" aria-label="Account name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(a.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
-    <div class="row2" style="margin-top:6px"><input class="inp" id="sNewAcc" placeholder="New account or card" autocomplete="off"><button class="btn" id="sAddAcc">Add</button></div>
-    <div class="hint">Shown as “Paid from” when adding a spend, and as “Paid into” for money in. An account that's in use can be renamed but not removed.</div>
-    <div class="section">Money in · ${CURS[cur].sym} ${cur} tab</div>
-    <div id="sIcats">${icats(cur).map((c, i) => `<div class="catedit"><i class="sw" style="background:var(--ok)"></i><input class="inp" data-i="${i}" value="${esc(c.name)}" aria-label="Money in category name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(c.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
-    <div class="row2" style="margin-top:6px"><input class="inp" id="sNewIcat" placeholder="New money in category" autocomplete="off"><button class="btn" id="sAddIcat">Add</button></div>
-    <div class="hint">Types of income under Money in. Refund is always there: it takes money off a spend category instead.</div>
-    <div class="section">Invested · ${CURS[cur].sym} ${cur} tab</div>
-    <div class="budedit"><span class="nm">Monthly target</span><input class="inp num" id="sVtarget" inputmode="decimal" autocomplete="off" value="${budStr(S.vcats[cur].target)}" placeholder="None" aria-label="Monthly investment target"><span class="mini" style="visibility:hidden" aria-hidden="true">/ month</span></div>
-    <div id="sVcats">${vcats(cur).map((c, i) => `<div class="catedit"><i class="sw" style="background:var(--inv)"></i><input class="inp" data-i="${i}" value="${esc(c.name)}" aria-label="Investment type name"><button class="iconbtn" data-del="${i}" aria-label="Remove ${esc(c.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div>
-    <div class="row2" style="margin-top:6px"><input class="inp" id="sNewVcat" placeholder="New investment type" autocomplete="off"><button class="btn" id="sAddVcat">Add</button></div>
-    <div class="hint">Money put into SIPs, savings plans or deposits. It is not counted as spent and not in budgets; Net takes it off. Empty target = none.</div>
-    <div class="section">Sync passphrase</div>
-    <div class="kv"><span>Passphrase</span><span>${crypt ? 'set on this device' : 'not set'}</span></div>
-    <div class="tools"><button class="btn" id="sPass">${crypt ? 'Change passphrase' : 'Set passphrase'}</button>${crypt ? '<button class="btn" id="sForget">Forget on this device</button>' : ''}</div>
-    <div class="hint">Encrypts the sync file in the cloud. Keep it in your password manager: without it the files in the cloud can't be read; entries on this device stay readable.</div>
-    <div class="result" id="sPassRes" hidden></div>
-    <div class="section">Backup</div>
-    <div class="tools"><button class="btn" id="sExport">Download backup</button><button class="btn" id="sImport">Import file</button></div>
-    <div class="hint">Download backup saves a plain, unencrypted file. Keep it out of the sync folder.</div>
-    <div class="result" id="sRes" hidden></div>
-    <div class="kv"><span>Entries on this device</span><span>${Object.values(S.entries).filter(e => !e.deleted).length}</span></div>
-    <div class="kv"><span>Protected storage</span><span>${persisted ? 'yes' : 'not granted (sync regularly)'}</span></div>
-    <div class="kv"><span>Version</span><span>${APP_VERSION}</span></div>
-    <div class="section">Start fresh</div>
-    <div id="sWipe"></div>`;
-  $('#sDev', body).addEventListener('input', e => { S.device = e.target.value.trim() || guessDevice(); $('#sDevFile', body).textContent = fileName(); save(); });
-  $('#sTheme', body).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.theme = b.dataset.t; applyTheme(); save(); $$('#sTheme button', body).forEach(x => x.setAttribute('aria-selected', x === b)); });
-  bindLockSettings(body);
-  const inst = $('#sInstall', body); if (inst) inst.onclick = async () => { installEvt.prompt(); installEvt = null; inst.remove(); };
-  // a list was changed: newer `updated` so it wins the merge, dirty for sync
-  const touch = key => () => { S[key][cur].updated = Date.now(); markDirty(key + ':' + cur); learnCache = null; save(); render(); };
-  const touchCats = touch('cats');
-  $$('#sCats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = cats(cur)[+inp.dataset.i].name; return; } cats(cur)[+inp.dataset.i].name = v; touchCats(); openSettings(); }));
-  $$('#sCats [data-del]', body).forEach(b => b.addEventListener('click', () => {
-    const c = cats(cur)[+b.dataset.del];
-    if (counts[c.id]) { toast(`“${c.name}” is used by ${counts[c.id]} entries. Rename it instead.`); return; }
-    if (!confirm(`Remove category “${c.name}”?`)) return;
-    S.cats[cur].list = cats(cur).filter(x => x !== c); touchCats(); openSettings();
-  }));
-  $('#sAddCat', body).addEventListener('click', () => {
-    const name = $('#sNewCat', body).value.trim(); if (!name) return;
-    let id = slug(name); while (cats(cur).some(c => c.id === id)) id += '-2';
-    const usedSlots = new Set(cats(cur).map(c => c.slot));
-    let slot = 0; for (let i = 1; i <= 11; i++) if (!usedSlots.has(i)) { slot = i; break; }
-    cats(cur).push({id, name, slot}); touchCats(); openSettings();
+    <div class="label"><span>This device</span></div>
+    <div class="card rows">
+      ${row('dev', 'device', 'Device name', `${esc(S.device)} · writes ${esc(fileName())}`)}
+      <div class="r"><span class="ico">${ic('sun')}</span><span class="t"><b>Theme</b></span><div class="seg sm" id="sTheme" role="tablist" aria-label="Theme">${['system', 'light', 'dark'].map(t => `<button role="tab" data-t="${t}" aria-selected="${S.ui.theme === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
+      ${on || envInfo.lockAvail ? `<div class="r"><span class="ico">${ic('fingerprint')}</span><span class="t"><b id="sLockLbl">App lock</b><span>Fingerprint or screen lock when the app opens</span><span class="err" id="sLockErr" role="alert"></span></span><button type="button" class="switch" id="sLock" role="switch" aria-checked="${on}" aria-labelledby="sLockLbl"></button></div>
+      <div class="r" id="sAfterF"${on ? '' : ' hidden'}><span class="ico">${ic('hourglass')}</span><span class="t"><b>Lock after</b><span>Time in the background before it asks again</span><div class="seg sm" id="sAfter" role="tablist" aria-label="Lock after">${LOCK_AFTER.map(([ms, t]) => `<button role="tab" data-after="${ms}" aria-selected="${ms === after}">${t}</button>`).join('')}</div></span></div>` : ''}
+      ${installEvt ? row('install', 'download', 'Install as app', 'Adds Spends to your home screen', 'sInstall') : ''}
+    </div>
+    <div class="label"><span>Sync and backup</span></div>
+    <div class="card rows">
+      ${row('sync', 'cloud', 'Sync', canFolder ? (folder ? `${esc(folder)} · ${folderOK ? 'auto-save on' : 'paused'}` : 'Not connected') : 'Push and pull files')}
+      ${row('pass', 'key', 'Sync passphrase', crypt ? 'Set on this device' : 'Not set')}
+      ${row('backup', 'download', 'Backup', 'Download a backup or import a file')}
+    </div>
+    <div class="label"><span>About</span></div>
+    <div class="card rows">
+      <div class="about"><img src="icon.svg" alt=""><div><b>Spends ${APP_VERSION}</b><div class="byline" style="justify-content:flex-start;margin-top:2px"><span class="mark" aria-hidden="true"></span>A Matsya Labs app</div></div></div>
+      <div class="ledger"><b>${ic('shield', 's')}Your data stays yours</b>0 servers of ours · 0 analytics · 0 ads. ${!crypt ? 'Set a sync passphrase so that your sync files are encrypted.' : canFolder && !folder ? 'Connect a folder to sync; its files are encrypted with your passphrase.' : `Sync files are encrypted with your passphrase and go only to your ${folder ? 'folder' : 'cloud app'}.`}</div>
+      <div class="kv"><span>Entries on this device</span><span>${Object.values(S.entries).filter(e => !e.deleted).length}</span></div>
+      <div class="kv"><span>Protected storage</span><span>${envInfo.persisted ? 'yes' : 'not granted (sync regularly)'}</span></div>
+    </div>
+    <div class="card rows" style="margin-top:16px"><button class="r" data-go="wipe" id="sWipeBtn"><span class="ico danger">${ic('trash')}</span><span class="t"><b style="color:var(--danger)">Delete all data</b><span>Entries here and the sync files</span></span>${ic('next', 'chev')}</button></div>
+    <div class="foot"><span class="mark" aria-hidden="true"></span>Made by Matsya Labs<span>Private apps that stay on your devices</span></div>`;
+  $$('[data-go]', view).forEach(b => b.addEventListener('click', () => settingsGo(b.dataset.go)));
+  $('#setCur').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setCur = b.dataset.cur; render(); });
+  $('#sTheme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.theme = b.dataset.t; applyTheme(); save(); render(); });
+  bindLockSettings(view);
+}
+function settingsGo(g) {
+  if (g === 'sync') openSync();
+  else if (g === 'dev' || g === 'wipe') openItem(g);
+  else if (g === 'install') { if (installEvt) { installEvt.prompt(); installEvt = null; render(); } }
+  else openPage(g);
+}
+
+// Entries per list item, for "Used by" and the sub lines of the list pages.
+function useCounts(cur, kind) {
+  const m = {};
+  live(cur).forEach(e => {
+    const kd = kindOf(e), k = kind === 'accs' ? e.acc : kind === 'icats' ? kd === 'income' && e.cat : kind === 'vcats' ? kd === 'invest' && e.cat : isOut(e) && e.cat;
+    if (k) m[k] = (m[k] || 0) + 1;
   });
-  // budgets: empty clears, a wrong amount puts the old value back
-  const setBud = (inp, obj, key, touch = touchCats) => {
-    const raw = inp.value.trim(), v = raw ? parseAmount(raw) : 0;
-    if (raw && (!isFinite(v) || v <= 0)) { inp.value = budStr(obj[key]); toast('Enter an amount, e.g. 400'); return; }
-    if (v) obj[key] = v; else delete obj[key];
-    inp.value = budStr(obj[key]); touch();
-  };
-  $$('#sBuds [data-bk]', body).forEach(inp => inp.addEventListener('change', () => setBud(inp, S.cats[cur], inp.dataset.bk)));
-  $$('#sBuds [data-b]', body).forEach(inp => inp.addEventListener('change', () => setBud(inp, cats(cur)[+inp.dataset.b], 'budget')));
-  $$('#sBuds [data-per]', body).forEach(b => b.addEventListener('click', () => {
-    const c = cats(cur)[+b.dataset.per];
-    if (c.per === 'y') delete c.per; else c.per = 'y';
-    b.textContent = c.per === 'y' ? '/ year' : '/ month'; touchCats();
-  }));
-  const accCounts = {}; live(cur).forEach(e => { if (e.acc) accCounts[e.acc] = (accCounts[e.acc] || 0) + 1; });
-  const touchAccs = () => { S.accts[cur].updated = Date.now(); markDirty('accts:' + cur); save(); render(); };
-  $$('#sAccs input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = accts(cur)[+inp.dataset.i].name; return; } accts(cur)[+inp.dataset.i].name = v; touchAccs(); }));
-  $$('#sAccs [data-del]', body).forEach(b => b.addEventListener('click', () => {
-    const a = accts(cur)[+b.dataset.del];
-    if (accCounts[a.id]) { toast(`“${a.name}” is used by ${accCounts[a.id]} entries. Rename it instead.`); return; }
-    if (!confirm(`Remove account “${a.name}”?`)) return;
-    S.accts[cur].list = accts(cur).filter(x => x !== a); touchAccs(); openSettings();
-  }));
-  $('#sAddAcc', body).addEventListener('click', () => {
-    const name = $('#sNewAcc', body).value.trim(); if (!name) return;
-    let id = slug(name); while (accts(cur).some(a => a.id === id)) id += '-2';
-    accts(cur).push({id, name}); touchAccs(); openSettings();
-  });
-  const touchIcats = touch('icats');
-  $$('#sIcats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = icats(cur)[+inp.dataset.i].name; return; } icats(cur)[+inp.dataset.i].name = v; touchIcats(); }));
-  $$('#sIcats [data-del]', body).forEach(b => b.addEventListener('click', () => {
-    const c = icats(cur)[+b.dataset.del];
-    if (icounts[c.id]) { toast(`“${c.name}” is used by ${icounts[c.id]} entries. Rename it instead.`); return; }
-    if (!confirm(`Remove money in category “${c.name}”?`)) return;
-    S.icats[cur].list = icats(cur).filter(x => x !== c); touchIcats(); openSettings();
-  }));
-  $('#sAddIcat', body).addEventListener('click', () => {
-    const name = $('#sNewIcat', body).value.trim(); if (!name) return;
-    let id = slug(name); while (id === slug(REFUND) || icats(cur).some(c => c.id === id)) id += '-2';
-    icats(cur).push({id, name}); touchIcats(); openSettings();
-  });
-  const touchVcats = touch('vcats');
-  $('#sVtarget', body).addEventListener('change', e => setBud(e.target, S.vcats[cur], 'target', touchVcats));
-  $$('#sVcats input', body).forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (!v) { inp.value = vcats(cur)[+inp.dataset.i].name; return; } vcats(cur)[+inp.dataset.i].name = v; touchVcats(); }));
-  $$('#sVcats [data-del]', body).forEach(b => b.addEventListener('click', () => {
-    const c = vcats(cur)[+b.dataset.del];
-    if (vcounts[c.id]) { toast(`“${c.name}” is used by ${vcounts[c.id]} entries. Rename it instead.`); return; }
-    if (!confirm(`Remove investment type “${c.name}”?`)) return;
-    S.vcats[cur].list = vcats(cur).filter(x => x !== c); touchVcats(); openSettings();
-  }));
-  $('#sAddVcat', body).addEventListener('click', () => {
-    const name = $('#sNewVcat', body).value.trim(); if (!name) return;
-    let id = slug(name); while (vcats(cur).some(c => c.id === id)) id += '-2';
-    vcats(cur).push({id, name}); touchVcats(); openSettings();
-  });
-  $('#sExport', body).addEventListener('click', () => { const d = new Date(); download(new File([JSON.stringify(exportData(), null, 1)], `spends-backup-${slug(S.device)}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`, {type: 'application/json'})); });
-  $('#sImport', body).addEventListener('click', () => { pullTarget = $('#sRes', body); $('#fileIn').click(); });
+  return m;
+}
+// The four lists: categories, accounts, money in types and investment types, per tab.
+const LISTS = {
+  cats: {title: 'Categories', key: 'cats', one: 'category', add: 'Add category', disc: (c, sm) => catDisc(c, sm), id: 'sCats',
+    hint: 'Each tab has its own categories. A category that is in use can be renamed but not removed.'},
+  accs: {title: 'Accounts', key: 'accts', one: 'account', add: 'Add account or card', disc: (c, sm) => disc('var(--accent)', 'card', '', sm), id: 'sAccs',
+    hint: 'Shown as “Paid from” when you add a spend, and as “Paid into” for money in.'},
+  icats: {title: 'Money in types', key: 'icats', one: 'money in type', add: 'Add money in type', disc: (c, sm) => disc('var(--ok)', 'arrowIn', '', sm), id: 'sIcats',
+    hint: 'Types of income under Money in. Refund is always there: it takes money off a spend category instead.'},
+  vcats: {title: 'Investments', key: 'vcats', one: 'investment type', add: 'Add investment type', disc: (c, sm) => disc('var(--inv)', 'trend', '', sm), id: 'sVcats',
+    hint: 'Money put into SIPs, savings plans or deposits. It is not counted as spent and not in budgets; Net takes it off.'}
+};
+const listOf = (kind, cur) => S[LISTS[kind].key][cur].list;
+// a list was changed: newer `updated` so it wins the merge, dirty for sync
+function touchList(key, cur) { S[key][cur].updated = Date.now(); markDirty(key + ':' + cur); learnCache = null; save(); render(); }
+// budgets and the target: empty clears, a wrong amount puts the old value back
+function setAmount(inp, obj, key, touch) {
+  const raw = inp.value.trim(), v = raw ? parseAmount(raw) : 0;
+  if (raw && (!isFinite(v) || v <= 0)) { inp.value = budStr(obj[key]); toast('Enter an amount, e.g. 400'); return; }
+  if (v) obj[key] = v; else delete obj[key];
+  inp.value = budStr(obj[key]); touch();
+}
+
+let pageKind = null, pageCur = 'EUR';
+function openPage(kind) { pageKind = kind; pageCur = setCur; fillPage(); openDlg($('#pageDlg')); }
+function fillPage() {
+  const kind = pageKind, cur = pageCur, body = $('#pageBody'), tab = ` <small>· ${CURS[cur].sym} ${cur}</small>`;
+  if (LISTS[kind]) {
+    const L = LISTS[kind], counts = useCounts(cur, kind);
+    $('#pageTitle').innerHTML = L.title + tab;
+    body.innerHTML = `${kind === 'vcats' ? `<div class="label"><span>Monthly target</span></div><div class="card rows budrow"><div class="r"><span class="t"><b>Every month</b><span>Empty means no target</span></span><input class="inp num" id="sVtarget" inputmode="decimal" autocomplete="off" value="${budStr(S.vcats[cur].target)}" placeholder="None" aria-label="Monthly investment target"></div></div><div class="label"><span>Types</span></div>` : ''}
+      <div class="card rows${kind === 'vcats' ? '' : '" style="margin-top:8px'}" id="${L.id}">${listOf(kind, cur).map((c, i) => `<button class="r" data-i="${i}">${L.disc(c)}<span class="t"><b>${esc(c.name)}</b><span>${counts[c.id] ? `${counts[c.id]} ${counts[c.id] === 1 ? 'entry' : 'entries'}` : 'Not used'}</span></span>${ic('next', 'chev')}</button>`).join('')}
+        <button class="r" data-add><span class="ico">${ic('plus')}</span><span class="t"><b style="color:var(--accent)">${L.add}</b></span></button></div>
+      <p class="hint" style="margin:10px 4px">${L.hint}</p>`;
+    $$(`#${L.id} [data-i]`, body).forEach(b => b.addEventListener('click', () => openItem(kind, +b.dataset.i)));
+    $(`#${L.id} [data-add]`, body).addEventListener('click', () => openItem(kind, -1));
+    const t = $('#sVtarget', body); if (t) t.addEventListener('change', () => setAmount(t, S.vcats[cur], 'target', () => touchList('vcats', cur)));
+  } else if (kind === 'buds') {
+    $('#pageTitle').innerHTML = 'Budgets' + tab;
+    const C = S.cats[cur], field = (attr, v, label) => `<input class="inp num" ${attr} inputmode="decimal" autocomplete="off" value="${budStr(v)}" placeholder="None" aria-label="${esc(label)}">`;
+    body.innerHTML = `<div id="sBuds"><div class="label" style="margin-top:8px"><span>For the whole tab</span></div>
+      <div class="card rows budrow">
+        <div class="r"><span class="t"><b>Every month</b><span>All categories, not yearly bills</span></span>${field('data-bk="budget"', C.budget, 'Monthly budget for all categories')}</div>
+        <div class="r"><span class="t"><b>Yearly bills</b><span>Repeats set to Yearly</span></span>${field('data-bk="ybudget"', C.ybudget, 'Budget for yearly bills')}</div>
+      </div>
+      <div class="label"><span>Per category</span></div>
+      <div class="card rows budrow">${cats(cur).map((c, i) => `<div class="r">${catDisc(c, true)}<span class="t"><b>${esc(c.name)}</b><button type="button" data-per="${i}" class="${c.per === 'y' ? 'y' : ''}" aria-label="Budget period for ${esc(c.name)}">${c.per === 'y' ? 'a year' : 'a month'}</button></span>${field(`data-b="${i}"`, c.budget, `Budget for ${c.name}`)}</div>`).join('')}</div></div>
+      <div class="banner info">${ic('info', 's')}<span>Same amount every month or year; empty means no budget. Tap “a month” to switch a category to a yearly budget, for spending that comes in bursts, such as Travel. The monthly budget leaves out yearly bills and yearly categories.</span></div>`;
+    const touch = () => touchList('cats', cur);
+    $$('[data-bk]', body).forEach(inp => inp.addEventListener('change', () => setAmount(inp, S.cats[cur], inp.dataset.bk, touch)));
+    $$('[data-b]', body).forEach(inp => inp.addEventListener('change', () => setAmount(inp, cats(cur)[+inp.dataset.b], 'budget', touch)));
+    $$('[data-per]', body).forEach(b => b.addEventListener('click', () => {
+      const c = cats(cur)[+b.dataset.per];
+      if (c.per === 'y') delete c.per; else c.per = 'y';
+      b.textContent = c.per === 'y' ? 'a year' : 'a month'; b.classList.toggle('y', c.per === 'y'); touch();
+    }));
+  } else if (kind === 'pass') {
+    $('#pageTitle').textContent = 'Sync passphrase';
+    body.innerHTML = `<div class="card state" style="margin-top:8px">${disc(crypt ? 'var(--ok)' : 'var(--c0)', 'key')}<div><b>${crypt ? 'Set on this device' : 'Not set'}</b><div class="sub">${crypt ? 'The sync file is encrypted with it' : 'Without it this device writes no sync file'}</div></div></div>
+      <div class="tools col"><button class="btn primary block" id="sPass">${crypt ? 'Change passphrase' : 'Set passphrase'}</button>${crypt ? '<button class="btn block" id="sForget">Forget on this device</button>' : ''}</div>
+      <div class="result" id="sPassRes" hidden></div>
+      <p class="hint" style="margin:10px 4px">Encrypts the sync file in the cloud. Keep it in your password manager: without it the files in the cloud can't be read; entries on this device stay readable.</p>`;
+    bindPass(body);
+  } else if (kind === 'backup') {
+    $('#pageTitle').textContent = 'Backup';
+    body.innerHTML = `<div class="card rows" style="margin-top:8px">
+        <button class="r" id="sExport"><span class="ico">${ic('download')}</span><span class="t"><b>Download backup</b><span>A plain, unencrypted file. Keep it out of the sync folder.</span></span></button>
+        <button class="r" id="sImport"><span class="ico">${ic('folder')}</span><span class="t"><b>Import file</b><span>Merges a backup or a sync file. Nothing is lost.</span></span></button></div>
+      <div class="result" id="sRes" hidden></div>`;
+    $('#sExport', body).addEventListener('click', () => { const d = new Date(); download(new File([JSON.stringify(exportData(), null, 1)], `spends-backup-${slug(S.device)}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`, {type: 'application/json'})); });
+    $('#sImport', body).addEventListener('click', () => { pullTarget = $('#sRes', body); $('#fileIn').click(); });
+  }
+}
+$('#pageDlg').addEventListener('close', () => { $('#pageBody').innerHTML = ''; pageKind = null; render(); });
+function bindPass(body) {
   const passRes = m => { const r = $('#sPassRes', body); r.innerHTML = m; r.hidden = false; };
   $('#sPass', body).addEventListener('click', async () => {
     try {
       // In folder mode a device without a key goes through the folder, so it joins an existing setup.
-      if (!crypt && canFolder) { const m = await folderSync(false); openSettings(); toast(plain(m)); return; }
+      if (!crypt && canFolder) { const m = await folderSync(false); fillPage(); toast(plain(m)); return; }
       const ok = crypt ? await askPass('change') : await askPass('create', null, 'If another device already uses a passphrase, <b>Pull</b> its file first instead.');
       if (!ok) return;
       if (folderOK && dirHandle) { await writeOwn(dirHandle); save(); render(); }
-      openSettings(); toast(folderOK ? 'Passphrase set. Sync file saved, encrypted.' : 'Passphrase set. The next Push is encrypted with it.');
+      fillPage(); toast(folderOK ? 'Passphrase set. Sync file saved, encrypted.' : 'Passphrase set. The next Push is encrypted with it.');
     } catch (e) { if (e.name !== 'AbortError') passRes('⚠️ ' + esc(e.message || e)); }
   });
   const fg = $('#sForget', body); if (fg) fg.addEventListener('click', async () => {
     if (!confirm('Forget the sync passphrase on this device? Folder sync pauses until you enter it again. Entries on this device stay.')) return;
     await setCrypt(null);
     if (folderOK && dirHandle) { try { await readFolder(dirHandle); } catch (e) { console.warn('Read', e); } }   // finds the file to join for the banner
-    render(); openSettings();
+    render(); fillPage();
   });
-  wipeIdle(body);
-  openDlg($('#settingsDlg'));
 }
-// Delete all data asks first, in place of its button; Cancel puts the button back.
-function wipeIdle(body) {
-  const box = $('#sWipe', body);
-  box.innerHTML = '<button type="button" class="btn block danger" id="sWipeBtn">Delete all data</button>';
-  $('#sWipeBtn', box).onclick = () => askWipe(body);
+
+// The small sheet over Settings: one item of a list (rename, remove, add), the device name, Delete all data.
+let itemSubmit = null;
+function openItem(kind, i) {
+  const cur = pageCur, body = $('#itemBody'), foot = $('#itemFoot'), close = '<button type="button" class="btn" data-close>Cancel</button>';
+  $('#itemDisc').innerHTML = ''; itemSubmit = null;
+  if (kind === 'dev') {
+    $('#itemTitle').textContent = 'Device name';
+    body.innerHTML = `<div class="field"><label for="sDev">Name of this device</label><input class="inp" id="sDev" value="${esc(S.device)}" autocomplete="off"><div class="hint">Its sync file: <span id="sDevFile">${esc(fileName())}</span>. Give each device its own name.</div></div>`;
+    foot.innerHTML = '<span class="spacer"></span><button type="submit" class="btn primary">Done</button>';
+    $('#sDev', body).addEventListener('input', e => { S.device = e.target.value.trim() || guessDevice(); $('#sDevFile', body).textContent = fileName(); save(); });
+    itemSubmit = () => { closeDlg($('#itemDlg')); render(); };
+  } else if (kind === 'wipe') {
+    $('#itemTitle').textContent = 'Delete all data';
+    $('#itemDisc').innerHTML = disc('var(--danger)', 'trash', '', true);
+    body.innerHTML = '<div id="sWipe"></div><div class="result" id="sRes" hidden></div>';
+    foot.innerHTML = `<span class="spacer"></span><button type="button" class="btn" id="sWipeNo" data-close>Cancel</button><button type="button" class="btn danger strong" id="sWipeYes">Delete everything</button>`;
+    (async () => {
+      const h = canFolder ? (dirHandle || await store.get('dir')) : null;
+      $('#sWipe', body).innerHTML = `<p style="margin:4px 0">Delete every spend on this device${h ? ` and every spends-*.json file in “${esc(h.name)}”` : ''}? Categories, accounts and the sync passphrase stay. This can't be undone. Download a backup first if you might want the spends.</p>`;
+    })();
+    $('#sWipeYes', foot).onclick = async () => {
+      try { const n = await wipeAll(); closeDlg($('#itemDlg')); toast(`Deleted all data${n ? `, and ${n} sync file${n > 1 ? 's' : ''}` : ''}`); }
+      catch (e) { const r = $('#sRes', body); r.textContent = '⚠️ ' + (e.message || e); r.hidden = false; }
+    };
+  } else {
+    const L = LISTS[kind], list = listOf(kind, cur), c = i >= 0 ? list[i] : null, used = c ? useCounts(cur, kind)[c.id] || 0 : 0;
+    $('#itemTitle').textContent = c ? c.name : L.add;
+    if (c) $('#itemDisc').innerHTML = L.disc(c, true);
+    const bud = kind === 'cats' && c ? (c.budget > 0 ? `${money(cur, c.budget, {round: true})} ${c.per === 'y' ? 'a year' : 'a month'}` : 'None') : '';
+    body.innerHTML = `<div class="field"><label for="iName">Name</label><input class="inp" id="iName" value="${c ? esc(c.name) : ''}" autocomplete="off" placeholder="${c ? '' : 'New ' + L.one}"></div>
+      ${bud ? `<div class="kv" style="padding:4px 2px"><span>Budget</span><span>${bud} · <button type="button" class="btn ghost" id="iBud" style="min-height:0;padding:0;color:var(--accent)">Change in Budgets</button></span></div>` : ''}
+      ${used ? `<div class="banner info">${ic('info', 's')}<span>Used by ${used} ${used === 1 ? 'entry' : 'entries'}, so it can be renamed but not removed.</span></div>` : ''}
+      <div class="err" id="iErr" role="alert"></div>`;
+    foot.innerHTML = c ? `<button type="button" class="btn danger" id="iDel"${used ? ' disabled' : ''}>Remove</button><span class="spacer"></span><button type="submit" class="btn primary">Done</button>`
+      : `<span class="spacer"></span>${close}<button type="submit" class="btn primary">Add</button>`;
+    const b = $('#iBud', body); if (b) b.onclick = () => { closeDlg($('#itemDlg')); pageKind = 'buds'; fillPage(); };   // the page under the sheet turns into Budgets
+    const del = $('#iDel', foot); if (del) del.onclick = () => {
+      if (used || !confirm(`Remove ${L.one} “${c.name}”?`)) return;
+      S[L.key][cur].list = list.filter(x => x !== c); closeDlg($('#itemDlg')); touchList(L.key, cur); fillPage();
+    };
+    itemSubmit = () => {
+      const name = $('#iName', body).value.trim();
+      if (!name) { $('#iErr', body).textContent = 'Enter a name.'; return; }
+      if (c) c.name = name;
+      else {
+        let id = slug(name); while ((kind === 'icats' && id === slug(REFUND)) || list.some(x => x.id === id)) id += '-2';
+        const n = {id, name};
+        if (kind === 'cats') { const usedSlots = new Set(list.map(x => x.slot)); n.slot = 0; for (let s = 1; s <= 11; s++) if (!usedSlots.has(s)) { n.slot = s; break; } }
+        list.push(n);
+      }
+      closeDlg($('#itemDlg')); touchList(L.key, cur); fillPage();
+    };
+  }
+  openDlg($('#itemDlg'));
+  const first = $('input', body); if (first) setTimeout(() => first.focus(), 30);
 }
-async function askWipe(body) {
-  const box = $('#sWipe', body), h = canFolder ? (dirHandle || await store.get('dir')) : null;
-  box.innerHTML = `<p>Delete every spend on this device${h ? ` and every spends-*.json file in “${esc(h.name)}”` : ''}? Categories, accounts and the sync passphrase stay. This can't be undone. Download a backup first if you might want the spends.</p>
-    <div class="tools"><span class="spacer"></span><button type="button" class="btn" id="sWipeNo">Cancel</button><button type="button" class="btn danger strong" id="sWipeYes">Delete everything</button></div>`;
-  $('#sWipeNo', box).onclick = () => wipeIdle(body);
-  $('#sWipeYes', box).onclick = async () => {
-    try { const n = await wipeAll(); closeDlg($('#settingsDlg')); toast(`Deleted all data${n ? `, and ${n} sync file${n > 1 ? 's' : ''}` : ''}`); }
-    catch (e) { const r = $('#sRes', body); r.textContent = '⚠️ ' + (e.message || e); r.hidden = false; }
-  };
-}
+$('#itemForm').addEventListener('submit', e => { e.preventDefault(); if (itemSubmit) itemSubmit(); });
+$('#itemDlg').addEventListener('close', () => { $('#itemBody').innerHTML = ''; render(); });
+
 // Start fresh (copied from Lists 07): deletes this app's sync files in the connected folder (this
 // device's and any other's, encrypted or plain, so none brings the old entries back), then empties the
 // entries in IndexedDB. The folder goes first: when it can't be opened, nothing is deleted. Device name,
@@ -1804,8 +2100,6 @@ async function wipeAll() {
   render();
   return files;
 }
-$('#settingsBtn').addEventListener('click', openSettings);
-$('#settingsDlg').addEventListener('close', () => render());
 
 function applyTheme() {
   const t = S.ui.theme;
@@ -1907,24 +2201,12 @@ document.addEventListener('visibilitychange', () => {
   if (veiled && Date.now() - hiddenAt < lockAfter()) { unlock(); return; }
   veiled = false; tryUnlock(false);
 });
-function lockSettings() {
-  const on = lockOn(), after = lockAfter();
-  return `<div class="field"><span class="flabel">App lock</span><div class="seg" id="sLock" role="tablist">${[['off', 'Off'], ['on', 'On']].map(([k, t]) => `<button role="tab" data-lock="${k}" aria-selected="${(k === 'on') === on}">${t}</button>`).join('')}</div>
-      <div class="hint">Asks for your fingerprint or phone screen lock when the app opens.</div><div class="err" id="sLockErr" role="alert"></div></div>
-    <div class="field" id="sAfterF"${on ? '' : ' hidden'}><span class="flabel">Lock after</span><div class="seg" id="sAfter" role="tablist">${LOCK_AFTER.map(([ms, t]) => `<button role="tab" data-after="${ms}" aria-selected="${ms === after}">${t}</button>`).join('')}</div>
-      <div class="hint">Time in the background before it asks again.</div></div>`;
-}
+// Settings → App lock switch and Lock after. Turning it off needs the lock itself.
 function bindLockSettings(body) {
-  const seg = $('#sLock', body); if (!seg) return;
-  const show = () => {
-    $$('#sLock button', body).forEach(x => x.setAttribute('aria-selected', String((x.dataset.lock === 'on') === lockOn())));
-    $$('#sAfter button', body).forEach(x => x.setAttribute('aria-selected', String(+x.dataset.after === lockAfter())));
-    $('#sAfterF', body).hidden = !lockOn();
-  };
-  seg.addEventListener('click', async e => {
-    const b = e.target.closest('button'); if (!b || lockBusy) return;
-    const want = b.dataset.lock === 'on'; if (want === lockOn()) return;
-    const err = $('#sLockErr', body); err.textContent = ''; lockBusy = true;
+  const sw = $('#sLock', body); if (!sw) return;
+  sw.addEventListener('click', async () => {
+    if (lockBusy) return;
+    const want = !lockOn(), err = $('#sLockErr', body); err.textContent = ''; lockBusy = true;
     try {
       if (want) { S.ui.lock = {id: await lockCreate(), after: lockAfter()}; toast('App lock is on.'); }
       else if (await lockCheck()) { delete S.ui.lock; toast('App lock is off.'); }
@@ -1932,13 +2214,14 @@ function bindLockSettings(body) {
       save();
     } catch (e) { err.textContent = want ? 'The lock is not on: not confirmed.' : 'The lock stays on: not confirmed.'; }
     finally {
-      lockBusy = false; show();
+      lockBusy = false; sw.setAttribute('aria-checked', String(lockOn())); $('#sAfterF', body).hidden = !lockOn();
       if (lockOn() && document.visibilityState === 'hidden') lock();   // left during the prompt: Unlock on return
     }
   });
   $('#sAfter', body).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !lockOn()) return;
-    S.ui.lock = {...S.ui.lock, after: +b.dataset.after}; save(); show();
+    S.ui.lock = {...S.ui.lock, after: +b.dataset.after}; save();
+    $$('#sAfter button', body).forEach(x => x.setAttribute('aria-selected', String(+x.dataset.after === lockAfter())));
   });
 }
 
@@ -1976,8 +2259,12 @@ function askPersist() { if (persistAsked || !navigator.storage || !navigator.sto
   }
   // v1.3.1: Kids category removed; Kita goes to Basics, everything else to Shopping
   if (!S.ui.v131) { dropKids(); S.ui.v131 = true; learnCache = null; save(); }
+  if (S.ui.view === 'settings') S.ui.view = 'month';
+  if (S.ui.view === 'year') history.pushState({tab: 'year'}, '');   // Back goes to Month, as after a tap
+  setCur = S.ui.cur;
   applyTheme();
   render();
+  refreshEnv();
   const q = new URLSearchParams(location.search);
   if (q.has('add')) { if (q.get('add') === 'inr' || q.get('add') === 'eur') S.ui.cur = q.get('add').toUpperCase(); history.replaceState(null, '', location.pathname); render(); openEntry(null); }
   initFolder().catch(e => console.warn('Folder', e));
