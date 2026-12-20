@@ -284,7 +284,7 @@ dialog::backdrop{background:var(--ml-backdrop)}
 dialog.page{margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;background:var(--page);box-shadow:none}
 dialog.page[open]{animation:pagein var(--t2) ease}
 dialog.page>.dlg{height:100%}
-dialog.page .dlghead{max-width:var(--maxw);width:100%;margin:0 auto;height:var(--bar);padding:env(safe-area-inset-top) 8px 0 6px;box-sizing:content-box}
+dialog.page .dlghead{max-width:var(--maxw);width:100%;margin:0 auto;height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 6px;box-sizing:border-box}
 dialog.page .dlghead h2{font-size:20px}
 dialog.page .dlghead h2 small{font-size:14px;font-weight:500;color:var(--ink2)}
 dialog.page .dlgbody{max-width:var(--maxw);width:100%;margin:0 auto;padding:4px var(--gut) calc(32px + env(safe-area-inset-bottom));flex:1}
@@ -560,7 +560,7 @@ dialog.lock::backdrop{background:var(--page)}
 
 <script>
 'use strict';
-const APP_VERSION = '1.10';
+const APP_VERSION = '1.10.1';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -2118,7 +2118,7 @@ async function openSync(msg) {
   const changes = `${n} change${n === 1 ? '' : 's'}`;
   const st = !canFolder ? (n ? ['var(--warnink)', 'cloud', `${changes} not pushed`, `Last push ${ago(S.lastPush)}`] : ['var(--ok)', 'cloudCheck', 'Nothing to push', `Last push ${ago(S.lastPush)}`])
     : !h ? ['var(--c0)', 'cloud', 'Not connected', 'Connect a cloud folder to sync your devices']
-    : paused ? ['var(--warnink)', 'cloudOff', 'Paused', needReconnect ? 'The folder needs your permission again' : writeErr || 'Needs the sync passphrase']
+    : paused ? ['var(--warnink)', 'cloudOff', 'Paused', needReconnect ? 'The folder needs your permission again. Android and Chrome ask again after a restart.' : writeErr || 'Needs the sync passphrase']
     : syncState().attn ? ['var(--warnink)', 'cloud', 'Needs attention', folderInfo.adopt ? 'Another device uses a newer passphrase' : "A file in the folder can't be read"]
     : n ? ['var(--warnink)', 'cloud', `${changes} waiting`, `Last sync ${ago(S.lastPush)}`]
     : ['var(--ok)', 'cloudCheck', 'Up to date', `Synced ${ago(S.lastPush)}`];
@@ -2142,7 +2142,7 @@ async function openSync(msg) {
   body.innerHTML = `${state}${privacy}${facts}
     <div class="result" id="syncRes" hidden></div>
     <div class="tools col">${canFolder
-      ? `<button class="btn primary block" id="sFolder">${ic('sync')}${h ? 'Sync now' : 'Connect cloud folder and sync'}</button>${h ? '<button class="btn block" id="sRepick">Choose a different folder</button>' : ''}`
+      ? `<button class="btn primary block" id="sFolder">${ic('sync')}${!h ? 'Connect cloud folder and sync' : needReconnect ? 'Reconnect folder' : 'Sync now'}</button>${h ? '<button class="btn block" id="sRepick">Choose a different folder</button>' : ''}`
       : '<button class="btn primary block" id="sPush">Push to cloud</button><button class="btn block" id="sPull">Pull from cloud</button>'}</div>
     ${files}
     <details class="more"><summary><div><b>How sync works</b><span>Each device writes its own file; all are read when the app opens</span></div>${ic('down', 'chev')}</summary><div class="morebody"><p class="hint" style="margin-top:0">${how}</p></div></details>`;
@@ -2201,7 +2201,7 @@ function renderSettings() {
     </div>
     <div class="label"><span>Sync and backup</span></div>
     <div class="card rows">
-      ${row('sync', 'cloud', 'Sync', canFolder ? (folder ? `${esc(folder)} · ${folderOK ? 'auto-save on' : 'paused'}` : 'Not connected') : 'Push and pull files')}
+      ${row('sync', 'cloud', 'Sync', canFolder ? (folder ? `${esc(folder)} · ${folderOK ? 'auto-save on' : needReconnect ? 'needs reconnect' : 'paused'}` : 'Not connected') : 'Push and pull files')}
       ${row('pass', 'key', 'Sync passphrase', crypt ? 'Set on this device' : 'Not set')}
       ${row('backup', 'download', 'Backup', 'Download a backup or import a file')}
     </div>
