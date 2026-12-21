@@ -342,12 +342,14 @@ dialog.lock::backdrop{background:var(--page)}
 .about{display:flex;gap:12px;align-items:center;padding:14px}
 .about img{width:44px;height:44px;border-radius:12px}
 .about b{font-size:16px}
+.about .sub{font-size:13px;color:var(--ink2);margin-top:2px}
 .ledger{padding:12px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--ink2)}
 .ledger b{display:flex;align-items:center;gap:6px;color:var(--ok);font-size:13.5px;margin-bottom:2px}
 .ledger+.kv{border-top:1px solid var(--line)}
 .foot{display:flex;flex-direction:column;align-items:center;gap:2px;margin:28px 0 8px;font-size:13px;font-weight:650;color:var(--ink2)}
 .foot .mark{width:34px;height:34px;margin-bottom:4px}
-.foot span{font-weight:400;font-size:12px}
+.foot .tag{display:flex;align-items:center;gap:4px;font-weight:400;font-size:12px}
+.foot .tag .ic{width:13px;height:13px}
 .r .seg{margin-top:6px}
 .budrow .t>button{border:0;background:transparent;padding:2px 0;font-size:13px;color:var(--ink2);text-align:left}
 .budrow .t>button.y{color:var(--accent);font-weight:600}
@@ -560,7 +562,7 @@ dialog.lock::backdrop{background:var(--page)}
 
 <script>
 'use strict';
-const APP_VERSION = '1.10.1';
+const APP_VERSION = '1.10.2';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -2207,13 +2209,13 @@ function renderSettings() {
     </div>
     <div class="label"><span>About</span></div>
     <div class="card rows">
-      <div class="about"><img src="icon.svg" alt=""><div><b>Spends ${APP_VERSION}</b><div class="byline" style="justify-content:flex-start;margin-top:2px"><span class="mark" aria-hidden="true"></span>A Matsya Labs app</div></div></div>
+      <div class="about"><img src="icon.svg" alt=""><div><b>Spends ${APP_VERSION}</b><div class="sub">Monthly spending in EUR and INR</div></div></div>
       <div class="ledger"><b>${ic('shield', 's')}Your data stays yours</b>0 servers of ours · 0 analytics · 0 ads. ${!crypt ? 'Set a sync passphrase so that your sync files are encrypted.' : canFolder && !folder ? 'Connect a folder to sync; its files are encrypted with your passphrase.' : `Sync files are encrypted with your passphrase and go only to your ${folder ? 'folder' : 'cloud app'}.`}</div>
       <div class="kv"><span>Entries on this device</span><span>${Object.values(S.entries).filter(e => !e.deleted).length}</span></div>
       <div class="kv"><span>Protected storage</span><span>${envInfo.persisted ? 'yes' : 'not granted (sync regularly)'}</span></div>
     </div>
     <div class="card rows" style="margin-top:16px"><button class="r" data-go="wipe" id="sWipeBtn"><span class="ico danger">${ic('trash')}</span><span class="t"><b style="color:var(--danger)">Delete all data</b><span>Entries here and the sync files</span></span>${ic('next', 'chev')}</button></div>
-    <div class="foot"><span class="mark" aria-hidden="true"></span>Made by Matsya Labs<span>Private apps that stay on your devices</span></div>`;
+    <div class="foot"><span class="mark" aria-hidden="true"></span>Made by Matsya Labs<span class="tag">${ic('lock')}Local. Private.</span></div>`;
   $$('[data-go]', view).forEach(b => b.addEventListener('click', () => settingsGo(b.dataset.go)));
   $('#setCur').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setCur = b.dataset.cur; render(); });
   $('#sTheme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ui.theme = b.dataset.t; applyTheme(); save(); render(); });
