@@ -564,7 +564,7 @@ dialog.lock::backdrop{background:var(--page)}
 
 <script>
 'use strict';
-const APP_VERSION = '1.11';
+const APP_VERSION = '1.11.1';
 const CURS = {
   EUR: {sym: '€', locale: 'en-IE'},
   INR: {sym: '₹', locale: 'en-IN'}
@@ -2346,7 +2346,7 @@ function bindPass(body) {
 // Deutsche Bank CSV, N26 CSV and Gebührenfrei PDF into the EUR tab. Every booking gets a fixed id from
 // its content (imp-<bank>-<hash>), so the same booking imported twice, or on two devices, is one entry.
 // Import rules (S.irules, synced) remember a pick per payee. Formats: docs/work/03-bank-imports/formats.md.
-const BANKS = {db: {name: 'Deutsche Bank', acc: 'db', cur: 'EUR'}, n26: {name: 'N26', acc: 'n26', cur: 'EUR'}, gbf: {name: 'Gebührenfrei', acc: 'gebuehrenfrei', cur: 'EUR'}};
+const BANKS = {db: {name: 'Deutsche Bank', acc: 'db', cur: 'EUR', fmt: 'CSV'}, n26: {name: 'N26', acc: 'n26', cur: 'EUR', fmt: 'CSV'}, gbf: {name: 'Gebührenfrei', acc: 'gebuehrenfrei', cur: 'EUR', fmt: 'PDF', what: 'Mastercard'}};
 const IMP_FILES = 'Deutsche Bank, N26 or Gebührenfrei';
 const MATCH_DAYS = 3;   // a hand-logged entry this many days from the booking counts as the same
 const LINE_TOL = 2;     // PDF: text items this many points apart in height are one line
@@ -2570,9 +2570,11 @@ function fillImport(body) {
   if (pageKind === 'imp') {
     $('#pageTitle').textContent = 'Import statement';
     const B = importBatches();
-    body.innerHTML = `<div class="card rows" style="margin-top:8px"><button class="r" id="sStmt"><span class="ico">${ic('folder')}</span><span class="t"><b>Choose statement file</b><span>${IMP_FILES}</span></span>${ic('next', 'chev')}</button></div>
+    body.innerHTML = `<div class="card rows" style="margin-top:8px"><button class="r" id="sStmt"><span class="ico">${ic('folder')}</span><span class="t"><b>Choose statement file</b><span>CSV or PDF, the bank is recognised</span></span>${ic('next', 'chev')}</button></div>
       <div class="result" id="sImpRes" role="status"${impMsg ? '' : ' hidden'}>${impMsg}</div>
-      <p class="hint" style="margin:10px 4px">The file is read on this device only. You see every booking before anything is added; bookings already in Spends and transfers you left out before stay out.</p>
+      <div class="label"><span>Supported</span></div>
+      <div class="card rows" id="sBanks">${Object.values(BANKS).map(k => `<div class="r"><span class="ico">${ic('card')}</span><span class="t"><b>${esc(k.name)}${k.what ? ' ' + esc(k.what) : ''}</b><span>${k.fmt} · into ${CURS[k.cur].sym} ${k.cur} · Paid from ${esc(acctName(k.cur, k.acc))}</span></span></div>`).join('')}</div>
+      <p class="hint" style="margin:10px 4px">Read on this device only. You check every booking before anything is added.</p>
       ${B.length ? `<div class="label"><span>Imports</span></div><div class="card rows" id="sImps">${B.map(b => `<div class="r"><span class="ico">${ic('card')}</span><span class="t"><b>${esc((BANKS[b.bank] || {}).name || b.bank || 'Import')}</b><span>${b.n} ${b.n === 1 ? 'entry' : 'entries'} · ${shortDate(isoOf(b.ts))}</span></span><button type="button" class="btn" data-undo="${esc(b.id)}">Undo</button></div>`).join('')}</div>` : ''}`;
     $('#sStmt', body).addEventListener('click', () => $('#stmtIn').click());
     $$('[data-undo]', body).forEach(b => b.addEventListener('click', () => { if (confirm('Remove every entry of this import?')) undoImport(b.dataset.undo); }));
